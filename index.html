@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta name="theme-color" content="#0a2240">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Coletor SAMA">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Coletor de Campo SAMA</title>
+  <style>
+:root {
+  --navy-900: #061630;
+  --navy-800: #0a2240;
+  --navy-700: #12325c;
+  --navy-600: #1b4579;
+  --accent: #3d8bfd;
+  --bg: #eef2f7;
+  --card: #ffffff;
+  --text: #13233a;
+  --muted: #5f6f86;
+  --line: #d9e1ec;
+  --ok: #1f9d55;
+  --nok: #d64545;
+  --radius: 12px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg); color: var(--text); font-size: 15px;
+}
+button, input, select, textarea { font: inherit; }
+.hidden { display: none !important; }
+.center { text-align: center; }
+
+.topbar {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  background: var(--navy-800); color: #fff; padding: 10px 16px; height: 56px;
+}
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brand-text { min-width: 0; }
+.logo {
+  width: 34px; height: 34px; border-radius: 8px; flex: none;
+  display: grid; place-items: center; font-weight: 800; background: #fff; color: var(--navy-800);
+}
+.title { font-weight: 700; font-size: 16px; }
+.subtitle { font-size: 12px; opacity: .75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.top-actions { display: flex; gap: 6px; align-items: center; flex: none; }
+.pill {
+  border: 1px solid rgba(255,255,255,.25); background: var(--navy-700); color: #fff;
+  border-radius: 999px; padding: 6px 10px; font-size: 12px; cursor: pointer;
+  display: flex; align-items: center; gap: 6px; max-width: 120px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--nok); flex: none; }
+.dot.on { background: #4ade80; }
+
+.tabs {
+  position: sticky; top: 56px; z-index: 9;
+  display: grid; grid-template-columns: repeat(4, 1fr); background: var(--navy-900);
+}
+.tab {
+  background: none; border: 0; color: rgba(255,255,255,.65);
+  padding: 12px 2px; font-size: 13px; font-weight: 600; cursor: pointer;
+  border-bottom: 3px solid transparent;
+}
+.tab.active { color: #fff; border-bottom-color: var(--accent); }
+.banner { background: #fff3d6; color: #6b4e00; font-size: 13px; padding: 8px 16px; text-align: center; }
+
+main { max-width: 760px; margin: 0 auto; padding: 14px 16px 40px; }
+.view { display: none; }
+.view.active { display: block; }
+
+.toolbar { display: flex; gap: 8px; margin-bottom: 12px; }
+.toolbar select, .toolbar input {
+  flex: 1; min-width: 0; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: #fff;
+}
+
+.list { display: flex; flex-direction: column; gap: 10px; }
+.card, .os-card { background: var(--card); border-radius: var(--radius); box-shadow: 0 1px 3px rgba(10,34,64,.08); padding: 14px; }
+.card-title { margin: 0 0 12px; font-size: 15px; }
+.os-card { border-left: 4px solid var(--navy-600); cursor: pointer; }
+.os-card.done { border-left-color: var(--ok); }
+.os-num { font-size: 12px; font-weight: 700; color: var(--navy-600); letter-spacing: .3px; }
+.os-desc { font-weight: 600; margin: 2px 0 6px; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px; font-size: 12px; color: var(--muted); align-items: center; }
+.tag { background: #e8eef7; color: var(--navy-700); border-radius: 6px; padding: 2px 7px; font-size: 11px; font-weight: 600; }
+.tag.ok { background: #dff3e7; color: var(--ok); }
+.tag.pend { background: #fff3d6; color: #8a6400; }
+.tag.run { background: #e3f0ff; color: #0b5cad; font-variant-numeric: tabular-nums; }
+.empty { text-align: center; color: var(--muted); padding: 30px 10px; }
+.day-header { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; margin: 8px 2px -2px; }
+.section-title { margin: 22px 2px 10px; font-size: 15px; }
+
+.btn { border: 0; border-radius: 10px; padding: 11px 16px; font-weight: 600; cursor: pointer; background: #e8eef7; color: var(--navy-800); }
+.btn.primary { background: var(--navy-800); color: #fff; }
+.btn.ghost { background: #fff; border: 1px solid var(--line); }
+.btn.light { background: #fff; color: var(--navy-800); }
+.btn.link { background: none; color: var(--accent); padding: 6px; }
+.btn.block { width: 100%; }
+.btn.small { padding: 7px 10px; font-size: 13px; }
+.btn.recording { background: var(--nok); color: #fff; border-color: var(--nok); }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+.form h2 { margin: 0 0 6px; color: var(--navy-800); }
+.form label { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin: 12px 0 0; }
+.form input, .form select, .form textarea {
+  display: block; width: 100%; margin-top: 4px; padding: 10px;
+  border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--text);
+}
+.form textarea { resize: vertical; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.hint { font-size: 12px; color: var(--muted); font-weight: 400; }
+.audio-box { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 14px 0; }
+.audio-box audio { width: 100%; }
+.media-box { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 14px; }
+.form .media-box label.btn { display: inline-block; margin: 0; font-size: 15px; color: var(--navy-800); }
+.form .media-box input[type=file] { display: none !important; }
+.midia-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; width: 100%; }
+.midia-lista:empty { display: none; }
+.midia { position: relative; aspect-ratio: 1; border-radius: 8px; overflow: hidden; background: #000; }
+.midia.video { grid-column: span 2; aspect-ratio: 16 / 9; }
+.midia img, .midia video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.midia-del { position: absolute; top: 4px; right: 4px; width: 26px; height: 26px; border-radius: 50%; border: 0; background: rgba(0,0,0,.6); color: #fff; font-size: 16px; line-height: 26px; padding: 0; cursor: pointer; }
+.warn { background: #fff3d6; color: #6b4e00; border-radius: 10px; padding: 10px; font-size: 13px; margin-top: 10px; }
+.warn ul { margin: 6px 0 0; padding-left: 18px; }
+
+.check-head { background: var(--navy-800); color: #fff; border-radius: var(--radius); padding: 14px; margin-bottom: 12px; }
+.check-head .row { justify-content: space-between; }
+.check-head .os-num { color: #9cc0f5; }
+.check-item { background: #fff; border-radius: var(--radius); padding: 12px; margin-bottom: 10px; }
+.check-item .q { font-weight: 600; margin-bottom: 8px; }
+.seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.seg button { border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 9px 4px; font-weight: 600; cursor: pointer; }
+.seg button.sel[data-v="OK"] { background: var(--ok); color: #fff; border-color: var(--ok); }
+.seg button.sel[data-v="NOK"] { background: var(--nok); color: #fff; border-color: var(--nok); }
+.seg button.sel[data-v="NA"] { background: var(--muted); color: #fff; border-color: var(--muted); }
+.seg button.sel-tab { background: var(--navy-800); color: #fff; border-color: var(--navy-800); }
+.check-item input { width: 100%; margin-top: 8px; padding: 9px; border: 1px solid var(--line); border-radius: 8px; }
+.check-item .medida { margin-top: 0; }
+.check-item .seg + .hint, .check-item .medida + .hint { margin-top: 10px !important; }
+
+.kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.kpi { background: #fff; border-radius: var(--radius); padding: 14px; }
+.kpi .v { font-size: 26px; font-weight: 800; color: var(--navy-800); }
+.kpi .l { font-size: 12px; color: var(--muted); }
+.kpi .bar { height: 6px; background: #e8eef7; border-radius: 3px; margin-top: 8px; overflow: hidden; }
+.kpi .bar span { display: block; height: 100%; background: var(--navy-600); }
+.bars { display: flex; flex-direction: column; gap: 8px; }
+.bars .b { display: grid; grid-template-columns: 64px 1fr 76px; align-items: center; gap: 8px; font-size: 12px; }
+.bars .track { position: relative; height: 16px; background: #f2f5f9; border-radius: 4px; overflow: hidden; }
+.bars .plan { position: absolute; top: 0; bottom: 0; left: 0; background: #b9cbe4; }
+.bars .real { position: absolute; top: 4px; bottom: 4px; left: 0; background: var(--navy-800); border-radius: 2px; }
+.legend { display: flex; gap: 6px; align-items: center; font-size: 12px; color: var(--muted); margin-top: 12px; }
+.legend .sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block; margin-left: 8px; }
+.legend .sw.plan { background: #b9cbe4; }
+.legend .sw.real { background: var(--navy-800); }
+
+.modal { position: fixed; inset: 0; background: rgba(6,22,48,.55); z-index: 50; display: flex; align-items: flex-end; justify-content: center; }
+.modal-card { position: relative; background: var(--bg); width: 100%; max-width: 760px; max-height: 88vh; overflow: auto; border-radius: 16px 16px 0 0; padding: 18px 16px 24px; }
+@media (min-width: 700px) { .modal { align-items: center; } .modal-card { border-radius: 16px; } }
+.os-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-right: 34px; }
+.timer-box { display: flex; align-items: center; gap: 8px; }
+.timer-run { font-size: 15px; color: var(--navy-800); font-variant-numeric: tabular-nums; }
+.btn.go { background: var(--ok); color: #fff; }
+.btn.stop { background: var(--nok); color: #fff; }
+.modal-close { position: absolute; right: 10px; top: 6px; border: 0; background: none; font-size: 28px; color: var(--muted); cursor: pointer; }
+.task { background: #fff; border-radius: 10px; padding: 12px; margin-top: 8px; }
+.task .t { font-weight: 600; }
+.task .row { margin-top: 8px; }
+.task input[type=number] { width: 80px; padding: 8px; border: 1px solid var(--line); border-radius: 8px; }
+.user-list { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.user-list button { text-align: left; }
+
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 60; background: var(--navy-900); color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 14px; max-width: calc(100% - 32px); }
+</style>
+
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">S</span>
+      <div class="brand-text">
+        <div class="title">Coletor de Campo</div>
+        <div class="subtitle" id="semana-info">Manutenção SAMA</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button id="btn-instalar" class="pill hidden" title="Instalar no celular">⬇ Instalar</button>
+      <button id="sync-btn" class="pill" title="Sincronizar agora">
+        <span class="dot" id="net-dot"></span><span id="sync-label">—</span>
+      </button>
+      <button id="user-btn" class="pill" title="Conta">—</button>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-view="programacao">Programação</button>
+    <button class="tab" data-view="rotas">Rotas</button>
+    <button class="tab" data-view="criar-os">Criar OS</button>
+    <button class="tab" data-view="indicadores">Indicadores</button>
+  </nav>
+
+  <div id="offline-banner" class="banner hidden">Sem sinal — os registros ficam salvos no aparelho e serão enviados quando a conexão voltar. Não feche esta página.</div>
+
+  <div id="update-banner" class="banner hidden" style="cursor:pointer;background:#e3f0ff;color:#0b5cad">Nova versão disponível. Toque aqui para atualizar.</div>
+<main>
+    <!-- 1. Programação semanal -->
+    <section id="view-programacao" class="view active">
+      <div class="toolbar">
+        <select id="filtro-dia"></select>
+        <input id="busca-prog" type="search" placeholder="Buscar OS ou descrição">
+      </div>
+      <div id="lista-programacao" class="list"></div>
+    </section>
+
+    <!-- 2. Rotas de inspeção -->
+    <section id="view-rotas" class="view">
+      <div id="lista-rotas" class="list"></div>
+      <div id="checklist" class="hidden"></div>
+    </section>
+
+    <!-- 3. Criar OS -->
+    <section id="view-criar-os" class="view">
+      <form id="form-os" class="card form" autocomplete="off">
+        <h2>Nova OS</h2>
+        <p class="hint" id="os-origem"></p>
+
+        <label>Diretriz de origem
+          <input name="diretriz" id="os-diretriz" inputmode="numeric" placeholder="OS em que foi encontrado (opcional)">
+        </label>
+
+        <label>ID Objeto *
+          <input name="idObjeto" id="os-objeto" list="lista-objetos" required placeholder="Código ou nome do equipamento">
+          <datalist id="lista-objetos"></datalist>
+          <small id="os-objeto-desc" class="hint"></small>
+        </label>
+
+        <div id="os-duplicadas" class="warn hidden"></div>
+
+        <div class="grid2">
+          <label>Descoberta *
+            <select name="descoberta" id="os-descoberta" required></select>
+          </label>
+          <label>Sintoma *
+            <select name="sintoma" id="os-sintoma" required></select>
+          </label>
+        </div>
+
+        <label>Descrição do serviço *
+          <textarea name="descricao" id="os-descricao" rows="4" required placeholder="Descreva o problema ou serviço"></textarea>
+        </label>
+
+        <div class="audio-box">
+          <button type="button" id="btn-ditar" class="btn ghost">🎤 Ditar descrição</button>
+          <span id="audio-status" class="hint"></span>
+        </div>
+
+        <div class="media-box">
+          <label class="btn ghost">📷 Tirar foto<input type="file" id="in-foto" accept="image/*" capture="environment" hidden></label>
+          <label class="btn ghost">🎥 Gravar vídeo<input type="file" id="in-video" accept="video/*" capture="environment" hidden></label>
+          <span id="midia-status" class="hint"></span>
+          <div id="midia-lista" class="midia-lista"></div>
+        </div>
+
+        <button type="submit" class="btn primary block">Salvar OS</button>
+        <p class="hint center">Fica salva no aparelho e vai para a planilha quando houver sinal.</p>
+      </form>
+
+      <h3 class="section-title">OS criadas por mim</h3>
+      <div id="lista-os-criadas" class="list"></div>
+    </section>
+
+    <!-- 4. Indicadores (provisório) -->
+    <section id="view-indicadores" class="view">
+      <div class="kpis" id="kpis"></div>
+      <div class="card">
+        <h3 class="card-title">Horas por dia: programado x apontado</h3>
+        <div id="chart-dias" class="bars"></div>
+        <div class="legend"><span class="sw plan"></span>Programado <span class="sw real"></span>Apontado</div>
+      </div>
+      <p class="hint center">Painel provisório: os indicadores definitivos serão definidos depois.</p>
+    </section>
+  </main>
+
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <button class="modal-close" id="modal-close" aria-label="Fechar">×</button>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>window.COLETOR_API = "https://script.google.com/macros/s/AKfycbz2tc8Eq7EGQ2DeHG1y0vLFCvnn7Qvy4DHmqU5Nb5YtJRbBclqJYUyXJNl5PEk3wdzf/exec";</script>
+<script>
+// =========================================================================
+// Coletor de Campo SAMA — lógica do app (roda no navegador do celular)
+//
+// Como funciona o offline:
+// - Tudo que vem da planilha (programação, objetos) é guardado no aparelho (IndexedDB).
+// - Tudo que o usuário registra vai para uma FILA no aparelho.
+// - Quando há sinal, a fila é enviada para a planilha (syncRegistros no Code.gs).
+// - Cada registro tem um ID único, então reenviar não duplica linhas.
+// =========================================================================
+
+const CONFIG = {
+  SYNC_INTERVAL: 60 * 1000,
+  LOTE: 15, // registros por envio
+  DESCOBERTA: ['RPM', 'MPL', 'OPL', 'EVM', 'RSM', 'RRF', 'PRE', 'ROR', 'RDT', 'ADM', 'EVS'],
+  SINTOMA: ['000', '001', '002', '003', '004', '005', '006', '007', '008', '009', '010', '012', '013',
+            '014', '015', '016', '018', '019', '020', '022', '024', '025', '026', '028'],
+  DIAS: ['SEGUNDA', 'TERÇA', 'QUARTA', 'QUINTA', 'SEXTA', 'SÁBADO', 'DOMINGO']
+};
+
+// API_URL: usado pelo app instalado (PWA), que fala com o Apps Script por fetch.
+const API_URL = window.COLETOR_API || '';
+const DEMO = !(window.google && google.script && google.script.run) && !API_URL;
+
+// ---------------- Armazenamento local (IndexedDB) ----------------
+const Store = (() => {
+  let dbp = null, mem = {};
+  function db() {
+    if (!dbp) dbp = new Promise((res, rej) => {
+      try {
+        const r = indexedDB.open('coletor-sama', 1);
+        r.onupgradeneeded = () => r.result.createObjectStore('kv');
+        r.onsuccess = () => res(r.result);
+        r.onerror = () => rej(r.error);
+      } catch (e) { rej(e); }
+    });
+    return dbp;
+  }
+  async function get(k) {
+    try {
+      const d = await db();
+      return await new Promise((res, rej) => {
+        const q = d.transaction('kv').objectStore('kv').get(k);
+        q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error);
+      });
+    } catch (e) { return mem[k]; }
+  }
+  async function set(k, v) {
+    mem[k] = v;
+    try {
+      const d = await db();
+      await new Promise((res, rej) => {
+        const t = d.transaction('kv', 'readwrite');
+        t.objectStore('kv').put(v, k);
+        t.oncomplete = res; t.onerror = () => rej(t.error);
+      });
+    } catch (e) { }  // sem IndexedDB: fica só na memória
+  }
+  return { get, set };
+})();
+
+// ---------------- Comunicação com a planilha ----------------
+const Api = {
+  async call(fn, ...args) {
+    if (DEMO) return DemoApi[fn](...args, S.auth);
+    try {
+      if (API_URL) {
+        // text/plain evita a checagem extra de CORS; o Apps Script lê o corpo como JSON
+        const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                                         body: JSON.stringify({ acao: fn, auth: S.auth, args }) });
+        const j = await r.json();
+        if (!j.ok) throw new Error(j.erro);
+        return j.dados;
+      }
+      return await new Promise((res, rej) => {
+        google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](...args, S.auth);
+      });
+    } catch (e) {
+      const msg = String((e && e.message) || e);
+      if (/SESSAO_INVALIDA/.test(msg)) {
+        // Conta bloqueada, senha resetada ou sessão removida: pede para entrar de novo (registros pendentes ficam guardados)
+        S.auth = null; await Store.set('auth', null);
+        telaLogin('Sua sessão expirou ou a conta foi bloqueada. Entre de novo.');
+        const err = new Error(msg); err.sessao = true; throw err;
+      }
+      throw e;
+    }
+  }
+};
+
+// Simula o backend quando a página é aberta fora do Apps Script (prévia local)
+const DemoApi = {
+  async entrar(dados) {
+    await wait(300);
+    if (!navigator.onLine) throw new Error('offline');
+    const p = window.DEMO_DATA.executantes.find(x => String(x.matricula) === String(dados.matricula).trim());
+    if (!p) throw new Error('LOGIN: matrícula sem conta. Toque em "Criar conta".');
+    return { matricula: p.matricula, token: 'demo', pessoa: { matricula: p.matricula, apelido: p.apelido, nome: p.nome } };
+  },
+  async criarConta(dados) { return DemoApi.entrar(dados); },
+  async getBootstrap(auth) {
+    await wait(300);
+    if (!navigator.onLine) throw new Error('offline');
+    const d = window.DEMO_DATA;
+    const p = d.executantes.find(x => String(x.matricula) === String(auth && auth.matricula)) || {};
+    return Object.assign({}, d, { executantes: [], executante: p.apelido, matricula: p.matricula, geradoEm: new Date().toISOString() });
+  },
+  async syncRegistros(regs) {
+    await wait(600);
+    if (!navigator.onLine) throw new Error('offline');
+    console.log('[DEMO] enviados para a planilha:', regs);
+    return { ok: regs.map(r => r.id) };
+  }
+};
+
+// ---------------- Estado ----------------
+const S = {
+  executante: null,
+  auth: null,          // sessão da conta: { matricula, token } (guardada no aparelho)
+  exigeLogin: false,   // tela de login aberta (não pode ser fechada)
+  boot: null,          // dados da planilha para este executante
+  registros: [],       // tudo que foi registrado neste aparelho
+  checkDraft: {},      // respostas de checklist em andamento
+  timers: {},          // cronômetro por OS em andamento: { diretriz: { inicio } }
+  checkAtual: null,    // diretriz do checklist aberto
+  osRetorno: null,     // voltar ao checklist depois de criar OS
+  sincronizando: false
+};
+
+// ---------------- Utilidades ----------------
+const $ = s => document.querySelector(s);
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+const num = n => (Math.round(n * 100) / 100).toLocaleString('pt-BR');
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.remove('hidden');
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.add('hidden'), 2600);
+}
+function abrirModal(html) { $('#modal-body').innerHTML = html; $('#modal').classList.remove('hidden'); }
+function fecharModal(forcar) {
+  if (S.exigeLogin && !forcar) return;
+  $('#modal').classList.add('hidden');
+}
+
+// ---------------- Início ----------------
+async function iniciar() {
+  S.executante = await Store.get('pessoa'); // { apelido, matricula, nome }
+  S.registros = (await Store.get('registros')) || [];
+  S.checkDraft = (await Store.get('checkDraft')) || {};
+  S.timers = (await Store.get('timers')) || {};
+  S.auth = await Store.get('auth');
+  ligarEventos();
+  setInterval(tickTimers, 1000);
+  atualizarRede();
+
+  if (!S.auth || !S.executante) return telaLogin();
+  S.boot = await Store.get('boot:' + S.executante.matricula);
+  renderTudo();
+  atualizarDados(); // busca versão nova em segundo plano, se tiver sinal
+  sincronizar();
+  iniciar._timer = setInterval(() => sincronizar(), CONFIG.SYNC_INTERVAL);
+}
+
+// ---------------- Conta: entrar / criar conta ----------------
+// A matrícula define quais OS aparecem. Depois de entrar, a sessão fica salva e o app abre offline.
+function telaLogin(msg, modo) {
+  modo = modo || 'entrar';
+  S.exigeLogin = true;
+  $('#modal-close').classList.add('hidden');
+  const criar = modo === 'criar';
+  abrirModal(`<h2 style="margin-bottom:4px">Coletor de Campo</h2>
+    <div class="seg" style="grid-template-columns:1fr 1fr;margin:12px 0">
+      <button type="button" data-modo="entrar" class="${criar ? '' : 'sel-tab'}">Entrar</button>
+      <button type="button" data-modo="criar" class="${criar ? 'sel-tab' : ''}">Criar conta</button>
+    </div>
+    <form id="form-login" class="form">
+      <label>Matrícula<input name="matricula" inputmode="numeric" autocomplete="username" required></label>
+      ${criar ? '<label>Código de cadastro da equipe <span class="hint">(peça ao responsável)</span><input name="codigo" autocomplete="off" required></label>' : ''}
+      <label>Senha${criar ? ' <span class="hint">(mínimo 4 caracteres)</span>' : ''}<input name="senha" type="password" autocomplete="${criar ? 'new-password' : 'current-password'}" required></label>
+      ${criar ? '<label>Repita a senha<input name="senha2" type="password" autocomplete="new-password" required></label>' : ''}
+      <div id="login-msg" class="hint" style="color:var(--nok);margin-top:8px;min-height:16px">${esc(msg || '')}</div>
+      <button class="btn primary block" style="margin-top:8px">${criar ? 'Criar conta e entrar' : 'Entrar'}</button>
+    </form>
+    <p class="hint center" style="margin-top:12px">${criar ? 'A matrícula precisa estar no cadastro de colaboradores.' : 'Primeira vez? Toque em "Criar conta".'}</p>`);
+  document.querySelectorAll('[data-modo]').forEach(b => b.onclick = () => telaLogin('', b.dataset.modo));
+  const f = $('#form-login');
+  setTimeout(() => f.matricula.focus(), 50);
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const m = $('#login-msg');
+    if (criar && f.senha.value !== f.senha2.value) { m.textContent = 'As senhas não conferem.'; return; }
+    if (!navigator.onLine) { m.textContent = 'Sem sinal. Para entrar pela primeira vez precisa de internet.'; return; }
+    const btn = f.querySelector('button.primary'); btn.disabled = true; btn.textContent = 'Aguarde…'; m.textContent = '';
+    try {
+      const dados = { matricula: f.matricula.value.trim(), senha: f.senha.value };
+      if (criar) dados.codigo = f.codigo.value.trim();
+      const r = await Api.call(criar ? 'criarConta' : 'entrar', dados);
+      await entrouNaConta(r);
+    } catch (err) {
+      m.textContent = String((err && err.message) || err).replace(/^(Error:\s*)?LOGIN:\s*/, '') || 'Não foi possível entrar.';
+      btn.disabled = false; btn.textContent = criar ? 'Criar conta e entrar' : 'Entrar';
+    }
+  };
+}
+
+async function entrouNaConta(r) {
+  S.auth = { matricula: r.matricula, token: r.token };
+  S.executante = r.pessoa;
+  await Store.set('auth', S.auth);
+  await Store.set('pessoa', S.executante);
+  S.exigeLogin = false;
+  $('#modal-close').classList.remove('hidden');
+  fecharModal(true);
+  S.boot = await Store.get('boot:' + S.executante.matricula);
+  renderTudo();
+  await atualizarDados(true);
+  sincronizar();
+  if (!iniciar._timer) iniciar._timer = setInterval(() => sincronizar(), CONFIG.SYNC_INTERVAL);
+}
+
+function menuConta() {
+  const p = S.executante || {};
+  abrirModal(`<h2>${esc(p.apelido || '')}</h2>
+    <p class="hint">Matrícula ${esc(p.matricula || '')}${p.nome ? ' · ' + esc(p.nome) : ''}</p>
+    <button class="btn ghost block" id="btn-sair" style="margin-top:12px">Sair da conta</button>`);
+  $('#btn-sair').onclick = async () => {
+    if (S.registros.some(r => !r.sincronizado)) return toast('Envie os registros pendentes antes de sair (precisa de sinal).');
+    if (Object.keys(S.timers).length) return toast('Finalize a OS em andamento antes de sair.');
+    S.auth = null; S.executante = null; S.boot = null;
+    await Store.set('auth', null); await Store.set('pessoa', null);
+    renderTudo();
+    telaLogin();
+  };
+}
+
+async function atualizarDados(avisar) {
+  if (!navigator.onLine) return;
+  try {
+    const b = await Api.call('getBootstrap');
+    S.boot = b;
+    await Store.set('boot:' + S.executante.matricula, b);
+    renderTudo();
+    if (avisar) toast('Programação baixada e salva no aparelho');
+  } catch (e) {
+    if (avisar) toast('Não foi possível baixar a programação');
+  }
+}
+
+// ---------------- Sincronização ----------------
+async function salvarRegistro(reg) {
+  reg.id = uid();
+  reg.executante = S.executante.apelido;
+  reg.matricula = S.executante.matricula;
+  reg.criadoEm = new Date().toISOString();
+  reg.sincronizado = false;
+  S.registros.push(reg);
+  await Store.set('registros', S.registros);
+  atualizarRede();
+  sincronizar();
+  return reg;
+}
+
+async function sincronizar() {
+  if (S.sincronizando || !navigator.onLine) return atualizarRede();
+  const fila = S.registros.filter(r => !r.sincronizado);
+  if (!fila.length) return atualizarRede();
+  S.sincronizando = true; atualizarRede();
+  try {
+    for (let i = 0; i < fila.length; i += CONFIG.LOTE) {
+      const lote = fila.slice(i, i + CONFIG.LOTE).map(r => { const c = Object.assign({}, r); delete c.sincronizado; return c; });
+      const res = await Api.call('syncRegistros', lote);
+      const ok = new Set(res.ok);
+      S.registros.forEach(r => {
+        if (ok.has(r.id)) { r.sincronizado = true; r.sincronizadoEm = new Date().toISOString(); delete r.audioBase64; }
+      });
+      await Store.set('registros', S.registros);
+    }
+    toast('Registros enviados para a planilha');
+  } catch (e) {
+    console.warn('Falha ao sincronizar, tentando depois', e);
+  } finally {
+    S.sincronizando = false;
+    atualizarRede();
+    renderOsCriadas();
+  }
+}
+
+function atualizarRede() {
+  const on = navigator.onLine;
+  const pend = S.registros.filter(r => !r.sincronizado).length;
+  $('#net-dot').classList.toggle('on', on);
+  $('#sync-label').textContent = S.sincronizando ? 'Enviando…' : pend ? `${pend} pendente${pend > 1 ? 's' : ''}` : (on ? 'Em dia' : 'Offline');
+  $('#offline-banner').classList.toggle('hidden', on);
+}
+
+// ---------------- Eventos gerais ----------------
+function ligarEventos() {
+  document.querySelectorAll('.tab').forEach(t => t.onclick = () => mostrarView(t.dataset.view));
+  $('#modal-close').onclick = fecharModal;
+  $('#modal').onclick = e => { if (e.target.id === 'modal') fecharModal(); };
+  $('#sync-btn').onclick = async () => {
+    if (!navigator.onLine) return toast('Sem sinal: os registros continuam salvos no aparelho');
+    await sincronizar(); await atualizarDados(true);
+  };
+  $('#user-btn').onclick = menuConta;
+  window.addEventListener('online', () => { atualizarRede(); sincronizar(); atualizarDados(); });
+  window.addEventListener('offline', atualizarRede);
+  $('#filtro-dia').onchange = renderProgramacao;
+  $('#busca-prog').oninput = renderProgramacao;
+  ligarFormOs();
+}
+
+function mostrarView(v) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.view === v));
+  document.querySelectorAll('.view').forEach(s => s.classList.toggle('active', s.id === 'view-' + v));
+  if (v === 'indicadores') renderIndicadores();
+  window.scrollTo(0, 0);
+}
+
+function renderTudo() {
+  $('#user-btn').textContent = (S.executante && S.executante.apelido) || '—';
+  const sm = S.boot && S.boot.semana;
+  $('#semana-info').textContent = sm && sm.numero ? `Semana ${sm.numero} · ${sm.inicio} a ${sm.fim}` : 'Manutenção SAMA';
+  preencherFiltroDia();
+  renderProgramacao();
+  renderRotas();
+  preencherFormOs();
+  renderOsCriadas();
+  renderIndicadores();
+}
+
+// ---------------- Helpers de dados ----------------
+const programacao = () => (S.boot && S.boot.programacao) || [];
+const chaveTarefa = (dir, tar) => dir + '|' + tar;
+function apontamentos() {
+  const m = {};
+  S.registros.filter(r => r.tipo === 'TAREFA').forEach(r => { m[chaveTarefa(r.diretriz, r.tarefa)] = r; });
+  return m;
+}
+function checklistsFeitos() {
+  const m = {};
+  S.registros.filter(r => r.tipo === 'CHECKLIST').forEach(r => { m[r.diretriz] = r; });
+  return m;
+}
+function acharOs(dir) { return programacao().find(o => o.diretriz === dir); }
+
+// ---------------- 1. Programação semanal ----------------
+function preencherFiltroDia() {
+  const sel = $('#filtro-dia'); const atual = sel.value;
+  const dias = new Set(); programacao().forEach(o => o.tarefas.forEach(t => dias.add(t.dia || '')));
+  const ord = CONFIG.DIAS.filter(d => dias.has(d));
+  sel.innerHTML = '<option value="">Todos os dias</option>' + ord.map(d => `<option>${d}</option>`).join('') +
+    (dias.has('') ? '<option value="__sem">Sem dia definido</option>' : '');
+  sel.value = atual;
+}
+
+function renderProgramacao() {
+  const el = $('#lista-programacao');
+  if (!S.boot) { el.innerHTML = '<div class="empty">Sem programação salva no aparelho.<br>Conecte-se para baixar.</div>'; return; }
+  const dia = $('#filtro-dia').value, q = $('#busca-prog').value.toUpperCase();
+  const ap = apontamentos();
+  const lista = programacao().filter(o => {
+    if (dia && !o.tarefas.some(t => dia === '__sem' ? !t.dia : t.dia === dia)) return false;
+    if (q && !(o.diretriz + ' ' + o.descricao + ' ' + o.objetoDesc).toUpperCase().includes(q)) return false;
+    return true;
+  });
+  if (!lista.length) { el.innerHTML = '<div class="empty">Nenhuma OS para este filtro.</div>'; return; }
+  el.innerHTML = lista.map(o => {
+    const feitas = o.tarefas.filter(t => ap[chaveTarefa(o.diretriz, t.tarefa)]).length;
+    const horas = o.tarefas.reduce((s, t) => s + t.horas, 0);
+    const dias = [...new Set(o.tarefas.map(t => t.dia).filter(Boolean))].map(d => d.slice(0, 3)).join(', ');
+    return `<div class="os-card ${feitas === o.tarefas.length ? 'done' : ''}" data-dir="${esc(o.diretriz)}">
+      <div class="os-num">OS ${esc(o.diretriz)}</div>
+      <div class="os-desc">${esc(o.descricao)}</div>
+      <div class="meta">
+        <span class="tag ${feitas === o.tarefas.length ? 'ok' : ''}">${feitas}/${o.tarefas.length} tarefas</span>
+        <span>${num(horas)} h</span>${dias ? `<span>· ${esc(dias)}</span>` : ''}
+        ${o.rota ? '<span class="tag">Rota</span>' : ''}
+        ${S.timers[o.diretriz] ? `<span class="tag run">⏱ <span data-inicio="${esc(S.timers[o.diretriz].inicio)}">${fmtTempo(S.timers[o.diretriz].inicio)}</span></span>` : ''}
+        ${o.objetoDesc ? `<span>· ${esc(o.objetoDesc)}</span>` : ''}
+      </div></div>`;
+  }).join('');
+  el.querySelectorAll('.os-card').forEach(c => c.onclick = () => abrirTarefas(c.dataset.dir));
+}
+
+function abrirTarefas(dir) {
+  const o = acharOs(dir); const ap = apontamentos();
+  const tm = S.timers[o.diretriz];
+  const cron = S.registros.filter(r => r.tipo === 'APONTAMENTO' && r.diretriz === o.diretriz).reduce((s, r) => s + (r.horas || 0), 0);
+  abrirModal(`<div class="os-top">
+      <div class="os-num">OS ${esc(o.diretriz)}</div>
+      <div class="timer-box">
+        ${tm ? `<span class="timer-run">⏱ <b data-inicio="${esc(tm.inicio)}">${fmtTempo(tm.inicio)}</b></span>
+                <button class="btn small stop" id="btn-finalizar">■ Finalizar</button>`
+             : `<button class="btn small go" id="btn-iniciar-os">▶ Iniciar</button>`}
+      </div>
+    </div>
+    <h2 style="margin:2px 0 4px">${esc(o.descricao)}</h2>
+    <div class="meta">${o.objeto ? `<span class="tag">${esc(o.objeto)}</span> ${esc(o.objetoDesc)}` : ''}
+      ${o.prioridade ? `<span>· Prioridade ${esc(o.prioridade)}</span>` : ''}${o.tipo ? `<span>· ${esc(o.tipo)}</span>` : ''}</div>
+    ${tm ? `<div class="hint" style="margin-top:6px">Iniciada às ${new Date(tm.inicio).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}. O tempo continua contando mesmo se fechar o app.</div>` : ''}
+    ${cron ? `<div class="hint" style="margin-top:6px">Cronometrado nesta OS: <b>${num(cron)} h</b></div>` : ''}
+    ${o.tarefas.map(t => {
+      const a = ap[chaveTarefa(o.diretriz, t.tarefa)];
+      return `<div class="task" data-tar="${esc(t.tarefa)}">
+        <div class="t">${esc(t.descricao)}</div>
+        <div class="meta">Tarefa ${esc(t.tarefa)} · ${esc(t.dia || 'sem dia')} ${esc(t.data)} · ${num(t.horas)} h programadas · ${esc(t.org)}</div>
+        ${t.anotacoes ? `<div class="hint">📝 ${esc(t.anotacoes)}</div>` : ''}
+        ${a ? `<div class="row"><span class="tag ${a.situacao === 'Concluída' ? 'ok' : 'pend'}">${esc(a.situacao)} · ${num(a.horasApontadas)} h</span>
+                ${a.sincronizado ? '<span class="hint">enviado</span>' : '<span class="hint">aguardando sinal</span>'}</div>`
+            : `<div class="row">
+                <label class="hint">Horas trabalhadas <input type="number" step="0.25" min="0" value="${t.horas}" class="h"></label>
+                <input class="obs" placeholder="Observação" style="flex:1;min-width:140px;padding:8px;border:1px solid var(--line);border-radius:8px">
+              </div>
+              <div class="row">
+                <button class="btn primary small" data-sit="Concluída">Concluída</button>
+                <button class="btn ghost small" data-sit="Não executada">Não executada</button>
+              </div>`}
+      </div>`;
+    }).join('')}
+    ${o.rota ? `<button class="btn primary block" style="margin-top:14px" onclick="fecharModal();mostrarView('rotas');iniciarChecklist('${esc(o.diretriz)}')">Abrir checklist da rota</button>` : ''}`);
+
+  $('#modal-body').querySelectorAll('[data-sit]').forEach(b => b.onclick = async () => {
+    const box = b.closest('.task'); const t = o.tarefas.find(x => x.tarefa === box.dataset.tar);
+    await salvarRegistro({
+      tipo: 'TAREFA', diretriz: o.diretriz, tarefa: t.tarefa, descricao: t.descricao, situacao: b.dataset.sit,
+      horasProgramadas: t.horas, horasApontadas: parseFloat(String(box.querySelector('.h').value).replace(',', '.')) || 0,
+      obs: box.querySelector('.obs').value,
+      descOs: o.descricao, objeto: o.objeto, objetoDesc: o.objetoDesc, org: t.org, dia: t.dia, dataProg: t.data
+    });
+    toast('Registrado');
+    abrirTarefas(dir); renderProgramacao();
+  });
+
+  const bi = $('#btn-iniciar-os');
+  if (bi) bi.onclick = async () => {
+    S.timers[o.diretriz] = { inicio: new Date().toISOString() };
+    await Store.set('timers', S.timers);
+    toast('OS ' + o.diretriz + ' iniciada');
+    abrirTarefas(dir); renderProgramacao();
+  };
+  const bf = $('#btn-finalizar');
+  if (bf) bf.onclick = async () => {
+    const t0 = S.timers[o.diretriz]; if (!t0) return;
+    const fim = new Date();
+    const horas = Math.round((fim - new Date(t0.inicio)) / 36000) / 100; // 2 casas
+    await salvarRegistro({
+      tipo: 'APONTAMENTO', diretriz: o.diretriz, descOs: o.descricao, objeto: o.objeto, objetoDesc: o.objetoDesc,
+      inicio: t0.inicio, fim: fim.toISOString(), horas,
+      horasProgramadas: o.tarefas.reduce((s, x) => s + x.horas, 0)
+    });
+    delete S.timers[o.diretriz];
+    await Store.set('timers', S.timers);
+    toast('OS finalizada · ' + num(horas) + ' h apontadas');
+    abrirTarefas(dir); renderProgramacao();
+  };
+}
+
+// Cronômetro: guarda só a hora de início, então funciona offline e com o app fechado
+function fmtTempo(inicio) {
+  const s = Math.max(0, Math.floor((Date.now() - new Date(inicio)) / 1000));
+  const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, ss = s % 60;
+  return `${h}:${String(m).padStart(2, '0')}:${String(ss).padStart(2, '0')}`;
+}
+function tickTimers() {
+  document.querySelectorAll('[data-inicio]').forEach(el => { el.textContent = fmtTempo(el.dataset.inicio); });
+}
+
+// ---------------- 2. Rotas de inspeção ----------------
+function renderRotas() {
+  const el = $('#lista-rotas');
+  const rotas = programacao().filter(o => o.rota);
+  const feitos = checklistsFeitos();
+  if (!rotas.length) { el.innerHTML = '<div class="empty">Nenhuma rota de inspeção programada para você nesta semana.</div>'; return; }
+  el.innerHTML = rotas.map(o => {
+    const f = feitos[o.diretriz]; const dias = [...new Set(o.tarefas.map(t => t.dia).filter(Boolean))].join(', ');
+    return `<div class="os-card ${f ? 'done' : ''}" data-dir="${esc(o.diretriz)}">
+      <div class="os-num">OS ${esc(o.diretriz)}</div>
+      <div class="os-desc">${esc(o.descricao)}</div>
+      <div class="meta">${f ? '<span class="tag ok">Checklist feito</span>' : S.checkDraft[o.diretriz] ? '<span class="tag pend">Em andamento</span>' : ''}
+        <span>${o.checklist ? o.checklist.pontos.length + ' pontos · ' + num(o.checklist.previsto) + ' h previstas' : o.tarefas.length + ' itens'}</span>${dias ? `<span>· ${esc(dias)}</span>` : ''}</div></div>`;
+  }).join('');
+  el.querySelectorAll('.os-card').forEach(c => c.onclick = () => {
+    const o = acharOs(c.dataset.dir); const f = feitos[o.diretriz];
+    abrirModal(`<div class="os-num">OS ${esc(o.diretriz)}</div><h2 style="margin:2px 0 8px">${esc(o.descricao)}</h2>
+      <div class="meta">${o.objeto ? `<span class="tag">${esc(o.objeto)}</span> ${esc(o.objetoDesc)}` : ''}</div>
+      <div style="margin-top:8px">${o.checklist ? `<div class="task"><div class="t">${esc(o.checklist.nome)}</div><div class="meta">${o.checklist.rota ? 'Rota ' + esc(o.checklist.rota) + ' · ' : ''}${o.checklist.pontos.length} pontos · previsto ${num(o.checklist.previsto)} h</div></div>` : o.tarefas.map(t => `<div class="task"><div class="t">${esc(t.descricao)}</div><div class="meta">${num(t.horas)} h · ${esc(t.dia || 'sem dia')}</div></div>`).join('')}</div>
+      ${f ? '<p class="hint center">Checklist já registrado neste aparelho.</p>'
+          : `<button class="btn primary block" style="margin-top:14px" id="btn-iniciar">${S.checkDraft[o.diretriz] ? 'Continuar' : 'Iniciar'}</button>`}`);
+    const b = $('#btn-iniciar'); if (b) b.onclick = () => { fecharModal(); iniciarChecklist(o.diretriz); };
+  });
+}
+
+// Pontos do checklist: da aba "Checklists" (se a rota tiver) ou das tarefas da OS
+function pontosDaRota(o) {
+  if (o.checklist) return o.checklist.pontos;
+  return o.tarefas.map(t => ({ seq: t.tarefa, li: o.objeto, desc: t.descricao, verificacoes: [''] }));
+}
+
+function iniciarChecklist(dir) {
+  const o = acharOs(dir);
+  const pontos = pontosDaRota(o);
+  const ck = o.checklist || {};
+  S.checkAtual = dir;
+  if (!S.checkDraft[dir]) S.checkDraft[dir] = { inicio: new Date().toISOString(), itens: {} };
+  const d = S.checkDraft[dir]; d.coment = d.coment || {}; d.os = d.os || {}; d.campos = d.campos || {};
+  const key = (p, v) => p.seq + '|' + v;
+  const medida = v => v.charAt(0) === '#';
+  const rotulo = v => medida(v) ? v.slice(1) : v;
+  const total = pontos.reduce((n, p) => n + p.verificacoes.length, 0);
+  const salvarDraft = () => Store.set('checkDraft', S.checkDraft);
+  $('#lista-rotas').classList.add('hidden');
+  const el = $('#checklist'); el.classList.remove('hidden');
+  el.innerHTML = `
+    <div class="check-head">
+      <div class="row">
+        <button class="btn light small" id="ck-voltar">← Voltar</button>
+        <button class="btn light small" id="ck-criar-os">+ Criar OS</button>
+      </div>
+      <div class="os-num" style="margin-top:10px">OS ${esc(o.diretriz)}${ck.rota ? ' · Rota ' + esc(ck.rota) : ''}</div>
+      <div style="font-weight:700">${esc(ck.nome || o.descricao)}</div>
+      <div class="hint" style="color:#c7d6ee">${ck.area ? esc(ck.area) + ' · ' : ''}${esc(S.executante.apelido)} (${esc(S.executante.matricula)}) · início ${new Date(d.inicio).toLocaleString('pt-BR')}${ck.previsto ? ' · previsto ' + num(ck.previsto) + ' h' : ''}</div>
+      ${(ck.campos || []).map(c => `<input class="ck-campo" data-campo="${esc(c)}" placeholder="${esc(c)}" value="${esc(d.campos[c] || '')}" style="width:100%;margin-top:8px;padding:8px;border:0;border-radius:8px">`).join('')}
+      <div class="row" style="margin-top:8px;justify-content:space-between"><span class="tag" id="ck-prog"></span><button class="btn light small" id="ck-todos-ok">Pendentes = OK</button></div>
+    </div>
+    ${pontos.map(p => `<div class="check-item" data-seq="${esc(p.seq)}">
+        <div class="row" style="justify-content:space-between">
+          <div class="meta"><span class="tag">${esc(p.seq)}</span>${p.li ? `<span>${esc(p.li)}</span>` : ''}</div>
+          <button class="btn link small ck-os-item">${d.os[p.seq] ? '✓ OS aberta' : '+ Abrir OS'}</button>
+        </div>
+        <div class="q">${esc(p.desc)}</div>
+        ${p.verificacoes.map(v => { const it = d.itens[key(p, v)] || {}; return `
+          ${v ? `<div class="hint" style="margin:4px 0">${esc(rotulo(v))}</div>` : ''}
+          ${medida(v) ? `<input class="medida" type="number" step="any" inputmode="decimal" data-verif="${esc(v)}" placeholder="Valor" value="${esc(it.resultado || '')}">`
+          : `<div class="seg" data-verif="${esc(v)}">${['OK', 'NOK', 'NA'].map(r =>
+            `<button data-v="${r}" class="${it.resultado === r ? 'sel' : ''}">${r === 'NOK' ? 'Não OK' : r === 'NA' ? 'N/A' : 'OK'}</button>`).join('')}</div>`}`; }).join('')}
+        <input class="obs" placeholder="Comentário" value="${esc(d.coment[p.seq] || '')}">
+      </div>`).join('')}
+    <label class="hint" style="display:block;margin:6px 2px 12px">Tempo realizado (h)
+      <input id="ck-tempo" type="number" step="0.25" min="0" placeholder="se vazio, calcula pelo início/fim" style="width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;margin-top:4px">
+    </label>
+    <button class="btn primary block" id="ck-finalizar">Finalizar checklist</button>
+    <p class="hint center">As respostas ficam salvas mesmo sem sinal.</p>`;
+
+  const respondidos = () => pontos.reduce((n, p) => n + p.verificacoes.filter(v => (d.itens[key(p, v)] || {}).resultado).length, 0);
+  const atualizarProg = () => { $('#ck-prog').textContent = `${respondidos()}/${total} respondidos`; };
+  el.querySelectorAll('.ck-campo').forEach(i => i.oninput = () => { d.campos[i.dataset.campo] = i.value; salvarDraft(); });
+  el.querySelectorAll('.check-item').forEach(box => {
+    const p = pontos.find(x => String(x.seq) === box.dataset.seq);
+    box.querySelectorAll('.seg').forEach(seg => seg.querySelectorAll('button').forEach(b => b.onclick = () => {
+      const k = key(p, seg.dataset.verif);
+      d.itens[k] = Object.assign(d.itens[k] || {}, { resultado: b.dataset.v });
+      seg.querySelectorAll('button').forEach(x => x.classList.toggle('sel', x === b));
+      salvarDraft(); atualizarProg();
+    }));
+    box.querySelectorAll('.medida').forEach(i => i.oninput = () => {
+      const k = key(p, i.dataset.verif);
+      d.itens[k] = Object.assign(d.itens[k] || {}, { resultado: i.value });
+      salvarDraft(); atualizarProg();
+    });
+    box.querySelector('.obs').oninput = e => { d.coment[p.seq] = e.target.value; salvarDraft(); };
+    box.querySelector('.ck-os-item').onclick = () => {
+      const falhas = p.verificacoes.filter(v => v && (d.itens[key(p, v)] || {}).resultado === 'NOK').map(rotulo).join('; ');
+      abrirCriarOs({ diretriz: o.diretriz, objeto: p.li || o.objeto, ponto: p.seq, voltar: dir,
+        texto: `${p.desc}${falhas ? ' - ' + falhas : ''}${d.coment[p.seq] ? ': ' + d.coment[p.seq] : ''}` });
+    };
+  });
+  $('#ck-voltar').onclick = fecharChecklist;
+  $('#ck-criar-os').onclick = () => abrirCriarOs({ diretriz: o.diretriz, objeto: o.objeto, voltar: dir });
+  $('#ck-todos-ok').onclick = () => {
+    pontos.forEach(p => p.verificacoes.forEach(v => { const k = key(p, v); if (!medida(v) && !(d.itens[k] || {}).resultado) d.itens[k] = Object.assign(d.itens[k] || {}, { resultado: 'OK' }); }));
+    salvarDraft(); iniciarChecklist(dir);
+  };
+  $('#ck-finalizar').onclick = async () => {
+    const falta = total - respondidos();
+    if (falta && !confirm(`${falta} verificação(ões) sem resposta. Finalizar mesmo assim?`)) return;
+    const fim = new Date();
+    const calc = Math.round((fim - new Date(d.inicio)) / 36e5 * 100) / 100;
+    const tempo = parseFloat($('#ck-tempo').value);
+    const itens = [];
+    pontos.forEach(p => p.verificacoes.forEach(v => itens.push({ seq: p.seq, li: p.li || '', ponto: p.desc, verificacao: rotulo(v),
+      resultado: (d.itens[key(p, v)] || {}).resultado || '', abriuOs: !!d.os[p.seq], obs: d.coment[p.seq] || '' })));
+    await salvarRegistro({ tipo: 'CHECKLIST', diretriz: o.diretriz, checklist: ck.nome || o.descricao,
+      inicio: d.inicio, fim: fim.toISOString(), realizadoH: isNaN(tempo) ? calc : tempo, itens,
+      cabecalho: Object.keys(d.campos).filter(c => d.campos[c]).map(c => c + ': ' + d.campos[c]).join('; ') });
+    delete S.checkDraft[dir]; salvarDraft();
+    toast('Checklist salvo');
+    fecharChecklist();
+  };
+  atualizarProg();
+  window.scrollTo(0, 0);
+}
+
+function fecharChecklist() {
+  S.checkAtual = null;
+  $('#checklist').classList.add('hidden');
+  $('#lista-rotas').classList.remove('hidden');
+  renderRotas();
+}
+
+// ---------------- 3. Criar OS ----------------
+// Fotos e vídeos: ficam só no aparelho (IndexedDB, chave 'midia:<id>'); o envio será definido depois.
+let midias = []; // { id, tipo: 'foto' | 'video', blob, url }
+
+function preencherFormOs() {
+  const listas = (S.boot && S.boot.listas) || {};
+  const desc = (listas.descoberta && listas.descoberta.length) ? listas.descoberta : CONFIG.DESCOBERTA;
+  const sint = (listas.sintoma && listas.sintoma.length) ? listas.sintoma : CONFIG.SINTOMA;
+  $('#os-descoberta').innerHTML = '<option value="">Selecione</option>' + desc.map(v => `<option>${esc(v)}</option>`).join('');
+  $('#os-sintoma').innerHTML = '<option value="">Selecione</option>' + sint.map(v => `<option>${esc(v)}</option>`).join('');
+  const objs = (S.boot && S.boot.objetos) || [];
+  $('#lista-objetos').innerHTML = objs.map(([c, d]) => `<option value="${esc(c)}">${esc(d)}</option>`).join('');
+}
+
+function abrirCriarOs(pre) {
+  mostrarView('criar-os');
+  const f = $('#form-os');
+  S.osRetorno = pre.voltar || null;
+  S.osPonto = pre.ponto || null;
+  f.diretriz.value = pre.diretriz || '';
+  f.idObjeto.value = pre.objeto || '';
+  if (pre.texto) f.descricao.value = pre.texto;
+  $('#os-origem').textContent = pre.voltar ? `Aberta a partir do checklist da OS ${pre.voltar}` : '';
+  mostrarInfoObjeto();
+}
+
+function mostrarInfoObjeto() {
+  const cod = $('#os-objeto').value.trim();
+  const objs = (S.boot && S.boot.objetos) || [];
+  const o = objs.find(x => x[0] === cod);
+  $('#os-objeto-desc').textContent = o ? o[1] : (cod ? 'Objeto não encontrado na lista (será enviado como digitado)' : '');
+  const abertas = ((S.boot && S.boot.osAbertasPorObjeto) || {})[cod] || [];
+  const box = $('#os-duplicadas');
+  if (abertas.length) {
+    box.innerHTML = `<b>Já existem ${abertas.length} OS abertas para este objeto.</b> Confira se não é a mesma:<ul>${
+      abertas.slice(0, 6).map(([wo, d, st]) => `<li>${esc(wo)} · ${esc(d)} <span class="hint">(${esc(st)})</span></li>`).join('')}</ul>`;
+    box.classList.remove('hidden');
+  } else box.classList.add('hidden');
+}
+
+function ligarFormOs() {
+  const f = $('#form-os');
+  $('#os-objeto').addEventListener('input', mostrarInfoObjeto);
+  f.onsubmit = async e => {
+    e.preventDefault();
+    for (const m of midias) await Store.set('midia:' + m.id, { tipo: m.tipo, mime: m.blob.type, blob: m.blob, criadoEm: new Date().toISOString() });
+    await salvarRegistro({
+      tipo: 'OS', diretriz: f.diretriz.value.trim(), idObjeto: f.idObjeto.value.trim(),
+      descoberta: f.descoberta.value, sintoma: f.sintoma.value, descricao: f.descricao.value.trim(),
+      midias: midias.map(m => ({ id: m.id, tipo: m.tipo, mime: m.blob.type, tamanho: m.blob.size })),
+      qtdFotos: midias.filter(m => m.tipo === 'foto').length, qtdVideos: midias.filter(m => m.tipo === 'video').length
+    });
+    f.reset(); limparMidias(); $('#audio-status').textContent = ''; $('#os-duplicadas').classList.add('hidden'); $('#os-objeto-desc').textContent = ''; $('#os-origem').textContent = '';
+    renderOsCriadas();
+    toast(navigator.onLine ? 'OS salva, enviando…' : 'OS salva no aparelho, será enviada quando houver sinal');
+    if (S.osRetorno && S.osPonto && S.checkDraft[S.osRetorno]) { S.checkDraft[S.osRetorno].os[S.osPonto] = true; Store.set('checkDraft', S.checkDraft); }
+    if (S.osRetorno) { const d = S.osRetorno; S.osRetorno = null; mostrarView('rotas'); iniciarChecklist(d); }
+  };
+
+  // Foto e vídeo pela câmera do celular (não precisa de internet)
+  $('#in-foto').onchange = async e => {
+    const f = e.target.files[0]; e.target.value = '';
+    if (f) addMidia('foto', await reduzirFoto(f));
+  };
+  $('#in-video').onchange = e => {
+    const f = e.target.files[0]; e.target.value = '';
+    if (!f) return;
+    if (f.size > 150 * 1048576) toast('Vídeo grande (' + Math.round(f.size / 1048576) + ' MB). Prefira vídeos curtos.');
+    addMidia('video', f);
+  };
+
+  // Ditado (voz -> texto na descrição). Sem internet ou sem suporte: microfone do teclado do celular.
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const usarTeclado = msg => {
+    $('#audio-status').textContent = msg + ' Toque no 🎤 do teclado do celular (funciona sem sinal).';
+    $('#os-descricao').focus();
+  };
+  let ditando = null;
+  $('#btn-ditar').onclick = () => {
+    if (ditando) { ditando.stop(); return; }
+    if (!SR) return usarTeclado('Ditado do navegador indisponível aqui.');
+    if (!navigator.onLine) return usarTeclado('Sem sinal.');
+    const r = new SR(); r.lang = 'pt-BR'; r.continuous = true; r.interimResults = false;
+    const btn = $('#btn-ditar');
+    r.onresult = ev => {
+      const ta = $('#os-descricao');
+      for (let i = ev.resultIndex; i < ev.results.length; i++)
+        if (ev.results[i].isFinal) ta.value = (ta.value ? ta.value.replace(/\s+$/, '') + ' ' : '') + ev.results[i][0].transcript.trim();
+    };
+    r.onerror = () => usarTeclado('Não foi possível usar o ditado aqui.');
+    r.onend = () => { ditando = null; btn.textContent = '🎤 Ditar descrição'; btn.classList.remove('recording'); };
+    try { r.start(); } catch (e) { return usarTeclado('Não foi possível usar o ditado aqui.'); }
+    ditando = r; btn.textContent = '■ Parar ditado'; btn.classList.add('recording');
+    $('#audio-status').textContent = 'Pode falar… o texto vai para a descrição.';
+  };
+}
+
+// Reduz a foto para no máximo 1600 px (JPEG) para ocupar menos espaço no aparelho
+async function reduzirFoto(file) {
+  try {
+    const img = await createImageBitmap(file);
+    const k = Math.min(1, 1600 / Math.max(img.width, img.height));
+    const c = document.createElement('canvas');
+    c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    const blob = await new Promise(res => c.toBlob(res, 'image/jpeg', 0.82));
+    return blob || file;
+  } catch (e) { return file; }
+}
+
+function addMidia(tipo, blob) {
+  midias.push({ id: 'M' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), tipo, blob, url: URL.createObjectURL(blob) });
+  renderMidias();
+}
+
+function renderMidias() {
+  const el = $('#midia-lista');
+  el.innerHTML = midias.map((m, i) => `<div class="midia ${m.tipo}">${m.tipo === 'foto'
+    ? `<img src="${m.url}" alt="Foto ${i + 1}">` : `<video src="${m.url}" controls playsinline preload="metadata"></video>`}
+    <button type="button" class="midia-del" data-i="${i}" aria-label="Remover">×</button></div>`).join('');
+  el.querySelectorAll('.midia-del').forEach(b => b.onclick = () => {
+    const [m] = midias.splice(+b.dataset.i, 1); URL.revokeObjectURL(m.url); renderMidias();
+  });
+  const nf = midias.filter(m => m.tipo === 'foto').length, nv = midias.length - nf;
+  const mb = midias.reduce((s, m) => s + m.blob.size, 0) / 1048576;
+  $('#midia-status').textContent = midias.length
+    ? [nf && nf + (nf > 1 ? ' fotos' : ' foto'), nv && nv + (nv > 1 ? ' vídeos' : ' vídeo')].filter(Boolean).join(' · ') + ` (${mb < 1 ? Math.max(1, Math.round(mb * 1024)) + ' KB' : num(mb) + ' MB'})`
+    : '';
+}
+
+function limparMidias() {
+  midias.forEach(m => URL.revokeObjectURL(m.url));
+  midias = [];
+  renderMidias();
+}
+
+function renderOsCriadas() {
+  const el = $('#lista-os-criadas');
+  const os = S.registros.filter(r => r.tipo === 'OS').slice().reverse();
+  if (!os.length) { el.innerHTML = '<div class="empty">Nenhuma OS criada neste aparelho.</div>'; return; }
+  el.innerHTML = os.map(r => `<div class="card">
+    <div class="row" style="justify-content:space-between"><b>${esc(r.idObjeto)}</b>
+      <span class="tag ${r.sincronizado ? 'ok' : 'pend'}">${r.sincronizado ? 'Enviada' : 'Aguardando sinal'}</span></div>
+    <div>${esc(r.descricao)}</div>
+    <div class="meta">${esc(r.descoberta)} · Sintoma ${esc(r.sintoma)}${r.diretriz ? ' · origem OS ' + esc(r.diretriz) : ''}${r.temAudio ? ' · 🎧 áudio' : ''}${r.qtdFotos ? ' · 📷 ' + r.qtdFotos : ''}${r.qtdVideos ? ' · 🎥 ' + r.qtdVideos : ''} · ${new Date(r.criadoEm).toLocaleString('pt-BR')}</div>
+  </div>`).join('');
+}
+
+// ---------------- 4. Indicadores (provisório) ----------------
+function renderIndicadores() {
+  const prog = programacao(); const ap = apontamentos(); const ck = checklistsFeitos();
+  let tProg = 0, tFeitas = 0, hProg = 0, hAp = 0; const porDia = {};
+  prog.forEach(o => o.tarefas.forEach(t => {
+    tProg++; hProg += t.horas;
+    const d = t.dia || 'Sem dia'; porDia[d] = porDia[d] || { p: 0, a: 0 }; porDia[d].p += t.horas;
+    const a = ap[chaveTarefa(o.diretriz, t.tarefa)];
+    if (a) { if (a.situacao === 'Concluída') tFeitas++; hAp += a.horasApontadas; porDia[d].a += a.horasApontadas; }
+  }));
+  const rotas = prog.filter(o => o.rota); const rotasFeitas = rotas.filter(o => ck[o.diretriz]).length;
+  const osCriadas = S.registros.filter(r => r.tipo === 'OS').length;
+  const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+  const kpi = (v, l, p) => `<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div>${p != null ? `<div class="bar"><span style="width:${Math.min(p, 100)}%"></span></div>` : ''}</div>`;
+  $('#kpis').innerHTML =
+    kpi(`${tFeitas}/${tProg}`, 'Tarefas realizadas x programadas', pct(tFeitas, tProg)) +
+    kpi(`${num(hAp)}/${num(hProg)} h`, 'Horas apontadas x programadas', pct(hAp, hProg)) +
+    kpi(`${rotasFeitas}/${rotas.length}`, 'Rotas de inspeção concluídas', pct(rotasFeitas, rotas.length)) +
+    kpi(osCriadas, 'OS criadas nesta semana', null);
+  const dias = [...CONFIG.DIAS, 'Sem dia'].filter(d => porDia[d]);
+  const max = Math.max(1, ...dias.map(d => Math.max(porDia[d].p, porDia[d].a)));
+  $('#chart-dias').innerHTML = dias.length ? dias.map(d => `<div class="b"><span>${d.slice(0, 3)}</span>
+      <div class="track"><div class="plan" style="width:${porDia[d].p / max * 100}%"></div><div class="real" style="width:${porDia[d].a / max * 100}%"></div></div>
+      <span>${num(porDia[d].a)} / ${num(porDia[d].p)} h</span></div>`).join('')
+    : '<div class="empty">Sem dados.</div>';
+}
+
+iniciar();
+</script>
+
+<script>
+// Só no app instalável: offline completo, aviso de nova versão e botão Instalar.
+(function () {
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').then(reg => {
+        const avisar = w => {
+          const b = document.getElementById('update-banner');
+          b.classList.remove('hidden');
+          b.onclick = () => { b.textContent = 'Atualizando…'; w.postMessage('atualizar'); };
+        };
+        if (reg.waiting && navigator.serviceWorker.controller) avisar(reg.waiting);
+        reg.addEventListener('updatefound', () => {
+          const w = reg.installing;
+          w.addEventListener('statechange', () => {
+            if (w.state === 'installed' && navigator.serviceWorker.controller) avisar(w);
+          });
+        });
+        // Procura versão nova ao voltar para o app e a cada 30 min
+        document.addEventListener('visibilitychange', () => { if (!document.hidden && navigator.onLine) reg.update(); });
+        setInterval(() => { if (navigator.onLine) reg.update(); }, 30 * 60 * 1000);
+      }).catch(e => console.warn('Service worker não registrado', e));
+      let recarregou = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (!recarregou) { recarregou = true; location.reload(); }
+      });
+    });
+  }
+
+  // Botão "Instalar" (Android/Chrome/Edge). No iPhone: Compartilhar > Adicionar à Tela de Início.
+  const btn = document.getElementById('btn-instalar');
+  let pedido = null;
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); pedido = e; btn.classList.remove('hidden'); });
+  window.addEventListener('appinstalled', () => { btn.classList.add('hidden'); pedido = null; });
+  btn.onclick = async () => {
+    if (pedido) { pedido.prompt(); await pedido.userChoice; pedido = null; btn.classList.add('hidden'); }
+  };
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const instalado = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  if (ios && !instalado) {
+    btn.classList.remove('hidden');
+    btn.onclick = () => toast('No iPhone: toque em Compartilhar e depois em "Adicionar à Tela de Início".');
+  }
+})();
+
+</script>
+</body>
+</html>
