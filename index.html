@@ -397,6 +397,7 @@ const DemoApi = {
     return { matricula: p.matricula, token: 'demo', pessoa: { matricula: p.matricula, apelido: p.apelido, nome: p.nome } };
   },
   async criarConta(dados) { return DemoApi.entrar(dados); },
+  async trocarSenha() { await wait(300); return { ok: true }; },
   async getBootstrap(auth) {
     await wait(300);
     if (!navigator.onLine) throw new Error('offline');
@@ -454,6 +455,7 @@ async function iniciar() {
   atualizarRede();
 
   if (!S.auth || !S.executante) return telaLogin();
+  if (await Store.get('trocarSenha')) return telaTrocarSenha();
   S.boot = await Store.get('boot:' + S.executante.matricula);
   renderTudo();
   atualizarDados(); // busca versão nova em segundo plano, se tiver sinal
@@ -495,7 +497,7 @@ function telaLogin(msg, modo) {
       const dados = { matricula: f.matricula.value.trim(), senha: f.senha.value };
       if (criar) dados.codigo = f.codigo.value.trim();
       const r = await Api.call(criar ? 'criarConta' : 'entrar', dados);
-      await entrouNaConta(r);
+      await entrouNaConta(r, dados.senha);
     } catch (err) {
       m.textContent = String((err && err.message) || err).replace(/^(Error:\s*)?LOGIN:\s*/, '') || 'Não foi possível entrar.';
       btn.disabled = false; btn.textContent = criar ? 'Criar conta e entrar' : 'Entrar';
@@ -503,11 +505,50 @@ function telaLogin(msg, modo) {
   };
 }
 
-async function entrouNaConta(r) {
+async function entrouNaConta(r, senha) {
   S.auth = { matricula: r.matricula, token: r.token };
   S.executante = r.pessoa;
   await Store.set('auth', S.auth);
   await Store.set('pessoa', S.executante);
+  if (r.trocarSenha) { await Store.set('trocarSenha', true); return telaTrocarSenha(senha); }
+  await abrirApp_();
+}
+
+// Troca de senha: obrigatória depois de uma senha provisória (criada pelo responsável) ou pelo menu da conta
+function telaTrocarSenha(senhaAtual, opcional) {
+  if (!opcional) { S.exigeLogin = true; $('#modal-close').classList.add('hidden'); }
+  abrirModal(`<h2>${opcional ? 'Trocar senha' : 'Crie sua senha'}</h2>
+    ${opcional ? '' : '<p class="hint">Você entrou com uma senha provisória. Escolha uma senha só sua.</p>'}
+    <form id="form-senha" class="form">
+      ${senhaAtual ? '' : '<label>Senha atual<input name="atual" type="password" autocomplete="current-password" required></label>'}
+      <label>Senha nova <span class="hint">(mínimo 4 caracteres)</span><input name="nova" type="password" autocomplete="new-password" required></label>
+      <label>Repita a senha nova<input name="nova2" type="password" autocomplete="new-password" required></label>
+      <div id="senha-msg" class="hint" style="color:var(--nok);margin-top:8px;min-height:16px"></div>
+      <button class="btn primary block" style="margin-top:8px">Salvar senha</button>
+    </form>`);
+  const f = $('#form-senha');
+  setTimeout(() => (f.atual || f.nova).focus(), 50);
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const m = $('#senha-msg');
+    if (f.nova.value !== f.nova2.value) { m.textContent = 'As senhas não conferem.'; return; }
+    if (!navigator.onLine) { m.textContent = 'Sem sinal. Para trocar a senha precisa de internet.'; return; }
+    const btn = f.querySelector('button.primary'); btn.disabled = true; btn.textContent = 'Aguarde…'; m.textContent = '';
+    try {
+      await Api.call('trocarSenha', { atual: senhaAtual || f.atual.value, nova: f.nova.value });
+      await Store.set('trocarSenha', null);
+      toast('Senha alterada');
+      if (opcional) return fecharModal();
+      await abrirApp_();
+    } catch (err) {
+      if (err && err.sessao) return; // a tela de login já foi aberta
+      m.textContent = String((err && err.message) || err).replace(/^(Error:\s*)?LOGIN:\s*/, '') || 'Não foi possível trocar a senha.';
+      btn.disabled = false; btn.textContent = 'Salvar senha';
+    }
+  };
+}
+
+async function abrirApp_() {
   S.exigeLogin = false;
   $('#modal-close').classList.remove('hidden');
   fecharModal(true);
@@ -522,7 +563,9 @@ function menuConta() {
   const p = S.executante || {};
   abrirModal(`<h2>${esc(p.apelido || '')}</h2>
     <p class="hint">Matrícula ${esc(p.matricula || '')}${p.nome ? ' · ' + esc(p.nome) : ''}</p>
-    <button class="btn ghost block" id="btn-sair" style="margin-top:12px">Sair da conta</button>`);
+    <button class="btn ghost block" id="btn-trocar-senha" style="margin-top:12px">Trocar senha</button>
+    <button class="btn ghost block" id="btn-sair" style="margin-top:8px">Sair da conta</button>`);
+  $('#btn-trocar-senha').onclick = () => telaTrocarSenha(null, true);
   $('#btn-sair').onclick = async () => {
     if (S.registros.some(r => !r.sincronizado)) return toast('Envie os registros pendentes antes de sair (precisa de sinal).');
     if (Object.keys(S.timers).length) return toast('Finalize a OS em andamento antes de sair.');
