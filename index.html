@@ -149,7 +149,8 @@ main { max-width: 760px; margin: 0 auto; padding: 14px 16px 40px; }
 .seg button.sel[data-v="NA"] { background: var(--muted); color: #fff; border-color: var(--muted); }
 .seg .seg-mais { border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 9px 4px; font: inherit; font-weight: 600;
   text-align: center; text-align-last: center; color: inherit; cursor: pointer; min-width: 0; -webkit-appearance: none; appearance: none; }
-.seg .seg-mais.sel { background: #d98a1c; color: #fff; border-color: #d98a1c; }
+.seg.seg3 { grid-template-columns: 1fr 1fr 1.45fr; }
+.seg .seg-mais.sel { background: #d98a1c; color: #fff; border-color: #d98a1c; font-size: 13px; }
 .seg .seg-mais option { color: #000; background: #fff; }
 .seg button.sel-tab { background: var(--navy-800); color: #fff; border-color: var(--navy-800); }
 .check-item input { width: 100%; margin-top: 8px; padding: 9px; border: 1px solid var(--line); border-radius: 8px; }
@@ -1069,7 +1070,7 @@ function iniciarChecklist(dir) {
         ${p.verificacoes.map(v => { const it = d.itens[key(p, v)] || {}; return `
           ${v ? `<div class="hint" style="margin:4px 0">${esc(rotulo(v))}</div>` : ''}
           ${medida(v) ? `<input class="medida" type="number" step="any" inputmode="decimal" data-verif="${esc(v)}" placeholder="Valor" value="${esc(it.resultado || '')}">`
-          : `<div class="seg" data-verif="${esc(v)}">${['OK', 'NOK'].map(r =>
+          : `<div class="seg seg3" data-verif="${esc(v)}">${['OK', 'NOK'].map(r =>
             `<button data-v="${r}" class="${it.resultado === r ? 'sel' : ''}">${r === 'NOK' ? 'Não OK' : 'OK'}</button>`).join('')}<select class="seg-mais${OUTROS_RESULT.includes(it.resultado) ? ' sel' : ''}">
               <option value="">Outros ▾</option>${OUTROS_RESULT.map(r => `<option${it.resultado === r ? ' selected' : ''}>${esc(r)}</option>`).join('')}</select></div>`}`; }).join('')}
         <input class="obs" placeholder="Comentário" value="${esc(d.coment[p.seq] || '')}">
