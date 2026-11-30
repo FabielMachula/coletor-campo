@@ -1112,11 +1112,21 @@ function mostrarInfoObjeto() {
   const cam = o ? caminhoAtivo(cod) : '';
   $('#os-objeto-desc').textContent = o ? (o[0] || '') + (cam ? ' · em ' + cam : '')
     : (cod ? 'Objeto não encontrado na lista (será enviado como digitado)' : '');
-  const abertas = ((S.boot && S.boot.osAbertasPorObjeto) || {})[cod] || [];
-  const box = $('#os-duplicadas');
+  // Mais recentes primeiro: o número da OS (WO_NO) é sequencial no IFS
+  const abertas = ((((S.boot && S.boot.osAbertasPorObjeto) || {})[cod]) || []).slice()
+    .sort((a, b) => (Number(b[0]) || 0) - (Number(a[0]) || 0));
+  const box = $('#os-duplicadas'), MOSTRA = 5;
   if (abertas.length) {
-    box.innerHTML = `<b>Já existem ${abertas.length} OS abertas para este objeto.</b> Confira se não é a mesma:<ul>${
-      abertas.slice(0, 6).map(([wo, d, st]) => `<li>${esc(wo)} · ${esc(d)} <span class="hint">(${esc(st)})</span></li>`).join('')}</ul>`;
+    const li = ([wo, d, st], i) => `<li${i >= MOSTRA ? ' class="os-extra hidden"' : ''}>${esc(wo)} · ${esc(d)} <span class="hint">(${esc(st)})</span></li>`;
+    box.innerHTML = `<b>Já existem ${abertas.length} OS abertas para este objeto.</b> Confira se não é a mesma:<ul>${abertas.map(li).join('')}</ul>`
+      + (abertas.length > MOSTRA ? `<button type="button" class="btn link small" id="os-ver-todas">Ver todas (${abertas.length})</button>` : '');
+    const bt = $('#os-ver-todas');
+    if (bt) bt.onclick = () => {
+      const abrir = bt.dataset.aberto !== '1';
+      box.querySelectorAll('.os-extra').forEach(x => x.classList.toggle('hidden', !abrir));
+      bt.dataset.aberto = abrir ? '1' : '';
+      bt.textContent = abrir ? 'Mostrar menos' : `Ver todas (${abertas.length})`;
+    };
     box.classList.remove('hidden');
   } else box.classList.add('hidden');
 }
