@@ -170,6 +170,8 @@ main { max-width: 760px; margin: 0 auto; padding: 14px 16px 40px; }
 .timer-run { font-size: 15px; color: var(--navy-800); font-variant-numeric: tabular-nums; }
 .btn.go { background: var(--ok); color: #fff; }
 .btn.stop { background: var(--nok); color: #fff; }
+.btn.pause { background: #d98a00; color: #fff; }
+.timer-run.paused { color: #b06f00; }
 .modal-close { position: absolute; right: 10px; top: 6px; border: 0; background: none; font-size: 28px; color: var(--muted); cursor: pointer; }
 .task { background: #fff; border-radius: 10px; padding: 12px; margin-top: 8px; }
 .task .t { font-weight: 600; }
@@ -451,6 +453,7 @@ async function iniciar() {
   S.registros = (await Store.get('registros')) || [];
   S.checkDraft = (await Store.get('checkDraft')) || {};
   S.timers = (await Store.get('timers')) || {};
+  Object.keys(S.timers).forEach(k => { S.timers[k] = normTimer(S.timers[k]); });
   S.auth = await Store.get('auth');
   ligarEventos();
   setInterval(tickTimers, 1000);
@@ -699,6 +702,11 @@ function preencherFiltroDia() {
   sel.value = atual;
 }
 
+// Ordem pelos dias: segunda primeiro, depois terça... A OS entra no primeiro dia que tem tarefa.
+// OS sem dia definido (erro de programação) ficam no fim, mas continuam aparecendo para a matrícula.
+const ordemDia = d => { const i = CONFIG.DIAS.indexOf(String(d || '').toUpperCase()); return i < 0 ? 99 : i; };
+const ordemOs = o => Math.min(99, ...o.tarefas.map(t => ordemDia(t.dia)));
+
 function renderProgramacao() {
   const el = $('#lista-programacao');
   if (!S.boot) { el.innerHTML = '<div class="empty">Sem programação salva no aparelho.<br>Conecte-se para baixar.</div>'; return; }
@@ -708,7 +716,8 @@ function renderProgramacao() {
     if (dia && !o.tarefas.some(t => dia === '__sem' ? !t.dia : t.dia === dia)) return false;
     if (q && !(o.diretriz + ' ' + o.descricao + ' ' + o.objetoDesc).toUpperCase().includes(q)) return false;
     return true;
-  });
+  }).map(o => Object.assign({}, o, { ordem: ordemOs(o), semDia: !o.tarefas.some(t => t.dia) }))
+    .sort((a, b) => a.ordem - b.ordem || String(a.diretriz).localeCompare(String(b.diretriz), 'pt', { numeric: true }));
   if (!lista.length) { el.innerHTML = '<div class="empty">Nenhuma OS para este filtro.</div>'; return; }
   el.innerHTML = lista.map(o => {
     const feitas = o.tarefas.filter(t => ap[chaveTarefa(o.diretriz, t.tarefa)]).length;
@@ -721,7 +730,8 @@ function renderProgramacao() {
         <span class="tag ${feitas === o.tarefas.length ? 'ok' : ''}">${feitas}/${o.tarefas.length} tarefas</span>
         <span>${num(horas)} h</span>${dias ? `<span>· ${esc(dias)}</span>` : ''}
         ${o.rota ? '<span class="tag">Rota</span>' : ''}
-        ${S.timers[o.diretriz] ? `<span class="tag run">⏱ <span data-inicio="${esc(S.timers[o.diretriz].inicio)}">${fmtTempo(S.timers[o.diretriz].inicio)}</span></span>` : ''}
+        ${o.semDia ? '<span class="tag pend">Sem data</span>' : ''}
+        ${S.timers[o.diretriz] ? tagTimer(o.diretriz) : ''}
         ${o.objetoDesc ? `<span>· ${esc(o.objetoDesc)}</span>` : ''}
       </div></div>`;
   }).join('');
@@ -736,18 +746,21 @@ function abrirTarefas(dir) {
       <div class="os-num">OS ${esc(o.diretriz)}</div>
       <div class="timer-box">
         <div class="timer-btns">
-          <button class="btn small go" id="btn-iniciar-os" ${tm ? 'disabled' : ''}>▶ Iniciar</button>
-          <button class="btn small stop" id="btn-finalizar" ${tm ? '' : 'disabled'}>■ Parar</button>
+          ${!tm ? '<button class="btn small go" id="btn-iniciar-os">▶ Iniciar</button>'
+            : tm.rodando ? '<button class="btn small pause" id="btn-pausar">⏸ Pausar</button>'
+            : '<button class="btn small go" id="btn-continuar">▶ Continuar</button>'}
+          <button class="btn small stop" id="btn-finalizar" ${tm ? '' : 'disabled'}>■ Finalizar</button>
         </div>
-        ${tm ? `<span class="timer-run">⏱ <b data-inicio="${esc(tm.inicio)}">${fmtTempo(tm.inicio)}</b></span>` : ''}
+        ${tm ? `<span class="timer-run ${tm.rodando ? '' : 'paused'}">${tm.rodando ? '⏱' : '⏸ pausado'} <b data-timer="${esc(o.diretriz)}">${fmtMs(tempoMs(tm))}</b></span>` : ''}
       </div>
     </div>
     <h2 style="margin:2px 0 4px">${esc(o.descricao)}</h2>
     <div class="meta">${o.objeto ? `<span class="tag">${esc(o.objeto)}</span> ${esc(o.objetoDesc)}` : ''}
       ${o.prioridade ? `<span>· Prioridade ${esc(o.prioridade)}</span>` : ''}${o.tipo ? `<span>· ${esc(o.tipo)}</span>` : ''}</div>
-    ${tm ? `<div class="hint" style="margin-top:6px">Iniciada às ${new Date(tm.inicio).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}. O tempo continua contando mesmo se fechar o app.</div>` : ''}
+    ${tm ? `<div class="hint" style="margin-top:6px">Iniciada às ${new Date(tm.inicio).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}.
+      ${tm.rodando ? 'O tempo continua contando mesmo se fechar o app.' : 'Pausada: toque em Continuar para voltar a contar.'}</div>` : ''}
     ${cron ? `<div class="hint" style="margin-top:6px">Cronometrado nesta OS: <b>${num(cron)} h</b></div>` : ''}
-    ${o.tarefas.map(t => {
+    ${o.tarefas.slice().sort((x, y) => ordemDia(x.dia) - ordemDia(y.dia)).map(t => {
       const a = ap[chaveTarefa(o.diretriz, t.tarefa)];
       return `<div class="task" data-tar="${esc(t.tarefa)}">
         <div class="t">${esc(t.descricao)}</div>
@@ -779,39 +792,73 @@ function abrirTarefas(dir) {
     abrirTarefas(dir); renderProgramacao();
   });
 
-  const bi = $('#btn-iniciar-os');
-  if (bi) bi.onclick = async () => {
-    if (S.timers[o.diretriz]) return;
-    S.timers[o.diretriz] = { inicio: new Date().toISOString() };
+  const salvarTimer = async msg => {
     await Store.set('timers', S.timers);
-    toast('OS ' + o.diretriz + ' iniciada');
+    toast(msg);
     abrirTarefas(dir); renderProgramacao();
+  };
+  const agora = () => new Date().toISOString();
+  const bi = $('#btn-iniciar-os');
+  if (bi) bi.onclick = () => {
+    if (S.timers[o.diretriz]) return;
+    const t = agora();
+    S.timers[o.diretriz] = { inicio: t, acumulado: 0, rodando: t };
+    salvarTimer('OS ' + o.diretriz + ' iniciada');
+  };
+  const bp = $('#btn-pausar');
+  if (bp) bp.onclick = () => {
+    const tm = S.timers[o.diretriz]; if (!tm || !tm.rodando) return;
+    tm.acumulado = tempoMs(tm); tm.rodando = null;
+    salvarTimer('OS pausada');
+  };
+  const bc = $('#btn-continuar');
+  if (bc) bc.onclick = () => {
+    const tm = S.timers[o.diretriz]; if (!tm || tm.rodando) return;
+    tm.rodando = agora();
+    salvarTimer('Cronômetro retomado');
   };
   const bf = $('#btn-finalizar');
   if (bf) bf.onclick = async () => {
-    const t0 = S.timers[o.diretriz]; if (!t0) return;
+    const tm = S.timers[o.diretriz]; if (!tm) return;
+    if (!confirm('Finalizar a OS ' + o.diretriz + ' e apontar ' + fmtMs(tempoMs(tm)) + '?')) return;
     const fim = new Date();
-    const horas = Math.round((fim - new Date(t0.inicio)) / 36000) / 100; // 2 casas
+    const ms = tempoMs(tm);
+    const horas = Math.round(ms / 36000) / 100; // 2 casas, sem as pausas
+    const pausas = Math.max(0, Math.round((fim - new Date(tm.inicio) - ms) / 36000) / 100);
     await salvarRegistro({
       tipo: 'APONTAMENTO', diretriz: o.diretriz, descOs: o.descricao, objeto: o.objeto, objetoDesc: o.objetoDesc,
-      inicio: t0.inicio, fim: fim.toISOString(), horas,
+      inicio: tm.inicio, fim: fim.toISOString(), horas, pausas,
       horasProgramadas: o.tarefas.reduce((s, x) => s + x.horas, 0)
     });
     delete S.timers[o.diretriz];
-    await Store.set('timers', S.timers);
-    toast('OS parada · ' + num(horas) + ' h apontadas');
-    abrirTarefas(dir); renderProgramacao();
+    salvarTimer('OS finalizada · ' + num(horas) + ' h apontadas');
   };
 }
 
-// Cronômetro: guarda só a hora de início, então funciona offline e com o app fechado
-function fmtTempo(inicio) {
-  const s = Math.max(0, Math.floor((Date.now() - new Date(inicio)) / 1000));
+// Cronômetro: { inicio (1º início), acumulado (ms já contados antes da pausa), rodando (desde quando conta, ou null se pausado) }.
+// Guarda só horários, então funciona offline e com o app fechado.
+function normTimer(tm) {
+  if (tm && tm.acumulado == null) return { inicio: tm.inicio, acumulado: 0, rodando: tm.inicio }; // formato antigo
+  return tm;
+}
+function tempoMs(tm) {
+  if (!tm) return 0;
+  return (tm.acumulado || 0) + (tm.rodando ? Math.max(0, Date.now() - new Date(tm.rodando)) : 0);
+}
+function fmtMs(ms) {
+  const s = Math.floor(ms / 1000);
   const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, ss = s % 60;
   return `${h}:${String(m).padStart(2, '0')}:${String(ss).padStart(2, '0')}`;
 }
+function tagTimer(dir) {
+  const tm = S.timers[dir];
+  return `<span class="tag ${tm.rodando ? 'run' : 'pend'}">${tm.rodando ? '⏱' : '⏸'} <span data-timer="${esc(dir)}">${fmtMs(tempoMs(tm))}</span></span>`;
+}
 function tickTimers() {
-  document.querySelectorAll('[data-inicio]').forEach(el => { el.textContent = fmtTempo(el.dataset.inicio); });
+  document.querySelectorAll('[data-timer]').forEach(el => {
+    const tm = S.timers[el.dataset.timer];
+    if (tm && tm.rodando) el.textContent = fmtMs(tempoMs(tm));
+  });
 }
 
 // ---------------- 2. Rotas de inspeção ----------------
