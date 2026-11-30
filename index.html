@@ -134,6 +134,7 @@ main { max-width: 760px; margin: 0 auto; padding: 14px 16px 40px; }
 .sugestoes button:active, .sugestoes button:hover { background: var(--bg); }
 .sugestoes b { display: block; font-size: 14px; }
 .sugestoes span { display: block; font-size: 12px; color: var(--muted); }
+.sugestoes small { display: block; font-size: 11px; color: var(--muted); opacity: .85; margin-top: 1px; }
 .sugestoes .hint { padding: 8px 10px; }
 
 .check-head { background: var(--navy-800); color: #fff; border-radius: var(--radius); padding: 14px; margin-bottom: 12px; }
@@ -1045,14 +1046,18 @@ function preencherFormOs() {
 let idxAtivos = null; // { porCod: Map(código -> [descrição, pai]), lista: [[código, descrição, pai, textoBusca]] }
 const semAcento = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
 
+const SEP_PALAVRA = /[^0-9A-Z]+/;
+
+// lista: [código, descrição, pai, códigoNormalizado, palavrasDaDescrição, éComponente]
 function indiceAtivos() {
   if (idxAtivos) return idxAtivos;
-  const porCod = new Map();
-  ((S.ativos && S.ativos.itens) || []).forEach(([c, d, p]) => porCod.set(c, [d, p]));
+  const porCod = new Map(), comp = new Set();
+  ((S.ativos && S.ativos.itens) || []).forEach(([c, d, p, k]) => { porCod.set(c, [d, p]); if (k) comp.add(c); });
   // objetos da Os Ativas que não estão na árvore (ex.: árvore ainda não baixada)
   ((S.boot && S.boot.objetos) || []).forEach(([c, d]) => { if (c && !porCod.has(c)) porCod.set(c, [d, '']); });
   const lista = [];
-  porCod.forEach(([d, p], c) => lista.push([c, d, p, semAcento(c + ' ' + d)]));
+  porCod.forEach(([d, p], c) => lista.push([c, d, p, semAcento(c).replace(/\s+/g, ''),
+    semAcento(d).split(SEP_PALAVRA).filter(Boolean), comp.has(c)]));
   return (idxAtivos = { porCod, lista });
 }
 
@@ -1068,18 +1073,34 @@ function caminhoAtivo(cod) {
   return partes.join(' › ');
 }
 
+// Pontuação (menor = melhor): código exato > código começando pelo texto > palavras da descrição.
+// Cada termo precisa ser o início de uma palavra da descrição (quanto mais no começo, melhor);
+// termos com 4+ letras também valem no meio de uma palavra (BOMBA em MOTOBOMBA), e com 3+ no código.
+// Números curtos ("10") não casam no meio do código. Componentes (seriais) ficam por último.
 function buscarAtivos(q) {
-  const termos = semAcento(q).split(/\s+/).filter(Boolean);
+  const termos = semAcento(q).split(SEP_PALAVRA).filter(Boolean);
   if (!termos.length) return [];
-  const { lista } = indiceAtivos(), qc = semAcento(q).trim(), achados = [];
-  for (const it of lista) {
-    if (termos.every(t => it[3].includes(t))) {
-      const cod = semAcento(it[0]);
-      achados.push([cod === qc ? 0 : cod.startsWith(qc) ? 1 : 2, it]);
+  const qc = semAcento(q).replace(/\s+/g, ''), achados = [];
+  for (const it of indiceAtivos().lista) {
+    const [, d, , cc, ws, comp] = it;
+    let s;
+    if (cc === qc) s = 0;
+    else if (qc.length >= 3 && cc.startsWith(qc)) s = 1;
+    else {
+      let pos = 0, ok = true;
+      for (const t of termos) {
+        let i = ws.findIndex(w => w.startsWith(t));
+        if (i < 0 && t.length >= 4) { i = ws.findIndex(w => w.includes(t)); if (i >= 0) i += 4; }
+        if (i < 0) { if (t.length >= 3 && cc.includes(t)) i = 6; else { ok = false; break; } }
+        pos += i;
+      }
+      if (!ok) continue;
+      s = 2 + pos + (comp ? 8 : 0);
     }
+    achados.push([s, s > 1 ? d.length : 0, it]);
   }
-  achados.sort((a, b) => a[0] - b[0] || a[1][0].localeCompare(b[1][0]));
-  return achados.map(x => x[1]);
+  achados.sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2][0].localeCompare(b[2][0]));
+  return achados.map(x => x[2]);
 }
 
 function mostrarSugestoes() {
@@ -1088,7 +1109,10 @@ function mostrarSugestoes() {
   if (q.length < 2 || porCod.has(q)) { box.classList.add('hidden'); return; }
   const res = buscarAtivos(q), MAX = 30;
   box.innerHTML = res.length
-    ? res.slice(0, MAX).map(([c, d]) => `<button type="button" data-cod="${esc(c)}"><b>${esc(c)}</b><span>${esc(d)}</span></button>`).join('')
+    ? res.slice(0, MAX).map(([c, d, p]) => {
+        const pd = p ? ((porCod.get(p) || [])[0] || p) : '';
+        return `<button type="button" data-cod="${esc(c)}"><b>${esc(c)}</b><span>${esc(d)}</span>${pd ? `<small>em ${esc(pd)}</small>` : ''}</button>`;
+      }).join('')
       + (res.length > MAX ? `<p class="hint">Mais ${res.length - MAX} resultados: digite mais palavras para filtrar.</p>` : '')
     : '<p class="hint">Nenhum equipamento encontrado.</p>';
   box.classList.remove('hidden');
