@@ -243,10 +243,6 @@ main { max-width: 760px; margin: 0 auto; padding: 14px 16px 40px; }
         <h2>Nova OS</h2>
         <p class="hint" id="os-origem"></p>
 
-        <label>Diretriz de origem
-          <input name="diretriz" id="os-diretriz" inputmode="numeric" placeholder="OS em que foi encontrado (opcional)">
-        </label>
-
         <label>ID Objeto *
           <input name="idObjeto" id="os-objeto" required placeholder="Código ou nome do equipamento" autocomplete="off" spellcheck="false">
           <div id="os-sugestoes" class="sugestoes hidden"></div>
@@ -255,17 +251,30 @@ main { max-width: 760px; margin: 0 auto; padding: 14px 16px 40px; }
 
         <div id="os-duplicadas" class="warn hidden"></div>
 
+        <label>Diretriz *
+          <input name="diretriz" id="os-diretriz" required maxlength="60" placeholder="Título curto da falha (ex.: VAZAMENTO NO SELO DA BOMBA)">
+          <small class="hint"><span id="os-diretriz-cont">0</span>/60</small>
+        </label>
+
+        <label>Org. Manut. * <small class="hint">disciplina que vai atender</small>
+          <select name="orgManut" id="os-org" required></select>
+        </label>
+
         <div class="grid2">
-          <label>Descoberta *
-            <select name="descoberta" id="os-descoberta" required></select>
-          </label>
           <label>Sintoma *
             <select name="sintoma" id="os-sintoma" required></select>
           </label>
+          <label>Descoberta *
+            <select name="descoberta" id="os-descoberta" required></select>
+          </label>
         </div>
 
-        <label>Descrição do serviço *
-          <textarea name="descricao" id="os-descricao" rows="4" required placeholder="Descreva o problema ou serviço"></textarea>
+        <label>Prioridade *
+          <select name="prioridade" id="os-prioridade" required></select>
+        </label>
+
+        <label>Descrição da falha *
+          <textarea name="descricao" id="os-descricao" rows="5" required maxlength="2000" placeholder="O que está acontecendo (não o serviço a fazer): o sintoma, o local exato, desde quando e dados que ajudem no atendimento (ruído, temperatura, pressão…)"></textarea>
         </label>
 
         <div class="audio-box">
@@ -279,6 +288,10 @@ main { max-width: 760px; margin: 0 auto; padding: 14px 16px 40px; }
           <span id="midia-status" class="hint"></span>
           <div id="midia-lista" class="midia-lista"></div>
         </div>
+
+        <label>OS de origem
+          <input name="osOrigem" id="os-osorigem" inputmode="numeric" placeholder="Nº da OS em que a falha foi encontrada (opcional)">
+        </label>
 
         <button type="submit" class="btn primary block">Salvar OS</button>
         <p class="hint center">Fica salva no aparelho e vai para a planilha quando houver sinal.</p>
@@ -324,9 +337,14 @@ main { max-width: 760px; margin: 0 auto; padding: 14px 16px 40px; }
 const CONFIG = {
   SYNC_INTERVAL: 60 * 1000,
   LOTE: 15, // registros por envio
-  DESCOBERTA: ['RPM', 'MPL', 'OPL', 'EVM', 'RSM', 'RRF', 'PRE', 'ROR', 'RDT', 'ADM', 'EVS'],
-  SINTOMA: ['000', '001', '002', '003', '004', '005', '006', '007', '008', '009', '010', '012', '013',
-            '014', '015', '016', '018', '019', '020', '022', '024', '025', '026', '028'],
+  // Reserva para o modo demonstração: as listas reais (código + descrição) vêm da aba "Listas" no bootstrap
+  LISTAS: {
+    descoberta: ['RPM', 'RRF', 'RSM', 'EVM', 'EVS', 'MPL', 'OPL', 'ADM', 'PRE', 'ROR'],
+    sintoma: ['000', '001', '002', '003', '004', '005', '006', '007', '008', '009', '010', '011', '012', '013', '014', '015',
+              '016', '017', '018', '019', '020', '022', '023', '024', '025', '026', '027', '028', '029', '030'],
+    org: ['DME-A', 'DME-PAP', 'DMM-PAP', 'DMP-M'],
+    prioridade: ['1', '2', '3']
+  },
   DIAS: ['SEGUNDA', 'TERÇA', 'QUARTA', 'QUINTA', 'SEXTA', 'SÁBADO', 'DOMINGO']
 };
 
@@ -1035,10 +1053,19 @@ let midias = []; // { id, tipo: 'foto' | 'video', blob, url }
 
 function preencherFormOs() {
   const listas = (S.boot && S.boot.listas) || {};
-  const desc = (listas.descoberta && listas.descoberta.length) ? listas.descoberta : CONFIG.DESCOBERTA;
-  const sint = (listas.sintoma && listas.sintoma.length) ? listas.sintoma : CONFIG.SINTOMA;
-  $('#os-descoberta').innerHTML = '<option value="">Selecione</option>' + desc.map(v => `<option>${esc(v)}</option>`).join('');
-  $('#os-sintoma').innerHTML = '<option value="">Selecione</option>' + sint.map(v => `<option>${esc(v)}</option>`).join('');
+  // Cada item: [código, descrição] (ou só o código, em versões antigas do servidor)
+  const opcoes = k => {
+    const l = (listas[k] && listas[k].length) ? listas[k] : CONFIG.LISTAS[k];
+    return '<option value="">Selecione</option>' + l.map(x => {
+      const [c, d] = Array.isArray(x) ? x : [x, ''];
+      return `<option value="${esc(c)}">${esc(c)}${d ? ' – ' + esc(d) : ''}</option>`;
+    }).join('');
+  };
+  ['descoberta', 'sintoma', 'org', 'prioridade'].forEach(k => {
+    const sel = $('#os-' + k), atual = sel.value;
+    sel.innerHTML = opcoes(k);
+    sel.value = atual; // mantém o que já estava escolhido se a lista for recarregada
+  });
   idxAtivos = null; // a lista de objetos pode ter mudado
 }
 
@@ -1123,7 +1150,7 @@ function abrirCriarOs(pre) {
   const f = $('#form-os');
   S.osRetorno = pre.voltar || null;
   S.osPonto = pre.ponto || null;
-  f.diretriz.value = pre.diretriz || '';
+  f.osOrigem.value = pre.diretriz || '';
   f.idObjeto.value = pre.objeto || '';
   if (pre.texto) f.descricao.value = pre.texto;
   $('#os-origem').textContent = pre.voltar ? `Aberta a partir do checklist da OS ${pre.voltar}` : '';
@@ -1157,6 +1184,8 @@ function mostrarInfoObjeto() {
 
 function ligarFormOs() {
   const f = $('#form-os');
+  const contarDiretriz = () => { $('#os-diretriz-cont').textContent = f.diretriz.value.length; };
+  f.diretriz.addEventListener('input', contarDiretriz);
   $('#os-objeto').addEventListener('input', () => { mostrarInfoObjeto(); mostrarSugestoes(); });
   $('#os-sugestoes').addEventListener('click', e => {
     const b = e.target.closest('button[data-cod]');
@@ -1168,13 +1197,16 @@ function ligarFormOs() {
   f.onsubmit = async e => {
     e.preventDefault();
     for (const m of midias) await Store.set('midia:' + m.id, { tipo: m.tipo, mime: m.blob.type, blob: m.blob, criadoEm: new Date().toISOString() });
+    const idObjeto = f.idObjeto.value.trim();
     await salvarRegistro({
-      tipo: 'OS', diretriz: f.diretriz.value.trim(), idObjeto: f.idObjeto.value.trim(),
-      descoberta: f.descoberta.value, sintoma: f.sintoma.value, descricao: f.descricao.value.trim(),
+      tipo: 'OS', diretriz: f.diretriz.value.trim(), orgManut: f.orgManut.value, idObjeto,
+      objetoDesc: (indiceAtivos().porCod.get(idObjeto) || [])[0] || '',
+      descoberta: f.descoberta.value, sintoma: f.sintoma.value, prioridade: f.prioridade.value,
+      descricao: f.descricao.value.trim(), osOrigem: f.osOrigem.value.trim(),
       midias: midias.map(m => ({ id: m.id, tipo: m.tipo, mime: m.blob.type, tamanho: m.blob.size })),
       qtdFotos: midias.filter(m => m.tipo === 'foto').length, qtdVideos: midias.filter(m => m.tipo === 'video').length
     });
-    f.reset(); limparMidias(); $('#audio-status').textContent = ''; $('#os-duplicadas').classList.add('hidden'); $('#os-sugestoes').classList.add('hidden'); $('#os-objeto-desc').textContent = ''; $('#os-origem').textContent = '';
+    f.reset(); limparMidias(); $('#audio-status').textContent = ''; $('#os-duplicadas').classList.add('hidden'); $('#os-sugestoes').classList.add('hidden'); $('#os-objeto-desc').textContent = ''; $('#os-origem').textContent = ''; contarDiretriz();
     renderOsCriadas();
     toast(navigator.onLine ? 'OS salva, enviando…' : 'OS salva no aparelho, será enviada quando houver sinal');
     if (S.osRetorno && S.osPonto && S.checkDraft[S.osRetorno]) { S.checkDraft[S.osRetorno].os[S.osPonto] = true; Store.set('checkDraft', S.checkDraft); }
@@ -1262,12 +1294,16 @@ function renderOsCriadas() {
   const el = $('#lista-os-criadas');
   const os = S.registros.filter(r => r.tipo === 'OS').slice().reverse();
   if (!os.length) { el.innerHTML = '<div class="empty">Nenhuma OS criada neste aparelho.</div>'; return; }
-  el.innerHTML = os.map(r => `<div class="card">
+  el.innerHTML = os.map(r => {
+    const novo = 'osOrigem' in r, origem = novo ? r.osOrigem : r.diretriz; // versões antigas: diretriz = OS de origem
+    return `<div class="card">
     <div class="row" style="justify-content:space-between"><b>${esc(r.idObjeto)}</b>
       <span class="tag ${r.sincronizado ? 'ok' : 'pend'}">${r.sincronizado ? 'Enviada' : 'Aguardando sinal'}</span></div>
+    ${novo && r.diretriz ? `<div><b>${esc(r.diretriz)}</b></div>` : ''}
     <div>${esc(r.descricao)}</div>
-    <div class="meta">${esc(r.descoberta)} · Sintoma ${esc(r.sintoma)}${r.diretriz ? ' · origem OS ' + esc(r.diretriz) : ''}${r.temAudio ? ' · 🎧 áudio' : ''}${r.qtdFotos ? ' · 📷 ' + r.qtdFotos : ''}${r.qtdVideos ? ' · 🎥 ' + r.qtdVideos : ''} · ${new Date(r.criadoEm).toLocaleString('pt-BR')}</div>
-  </div>`).join('');
+    <div class="meta">${r.orgManut ? esc(r.orgManut) + ' · ' : ''}${r.prioridade ? 'Prioridade ' + esc(r.prioridade) + ' · ' : ''}${esc(r.descoberta)} · Sintoma ${esc(r.sintoma)}${origem ? ' · origem OS ' + esc(origem) : ''}${r.temAudio ? ' · 🎧 áudio' : ''}${r.qtdFotos ? ' · 📷 ' + r.qtdFotos : ''}${r.qtdVideos ? ' · 🎥 ' + r.qtdVideos : ''} · ${new Date(r.criadoEm).toLocaleString('pt-BR')}</div>
+  </div>`;
+  }).join('');
 }
 
 // ---------------- 4. Indicadores (provisório) ----------------
