@@ -207,6 +207,10 @@ main { max-width: 760px; margin: 0 auto; padding: 14px 16px 40px; }
 .btn.confirmando { outline: 3px solid #ffcc00; }
 .btn-fin-os { margin-top: 12px; padding: 13px; font-size: 16px; font-weight: 700; }
 .os-fin { margin-top: 12px; padding: 12px; border-radius: 10px; background: #dff3e7; color: var(--ok); font-weight: 700; text-align: center; }
+.ck-timer { display: flex; align-items: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+.ck-timer-lbl { font-size: 13px; color: #c7d6ee; margin-right: auto; }
+.ck-timer-val { font-size: 17px; color: #fff; font-variant-numeric: tabular-nums; }
+.ck-timer-val.paused { color: #ffc864; }
 .timer-line { display: flex; align-items: center; gap: 10px; justify-content: flex-end; margin-top: 10px; flex-wrap: wrap; }
 .timer-lbl { font-size: 13px; color: var(--muted); margin-right: auto; }
 .sec-tarefas { margin: 16px 0 0; font-size: 15px; color: var(--navy-800); }
@@ -996,6 +1000,10 @@ function tickTimers() {
     const tm = S.timers[el.dataset.timer];
     if (tm && tm.rodando) el.textContent = fmtMs(Math.max(0, tempoMs(tm) - (+el.dataset.off || 0)));
   });
+  document.querySelectorAll('[data-cktimer]').forEach(el => {
+    const tm = (S.checkDraft[el.dataset.cktimer] || {}).tm;
+    if (tm && tm.rodando) el.textContent = fmtMs(tempoMs(tm));
+  });
 }
 
 // ---------------- 2. Rotas de inspeção ----------------
@@ -1041,6 +1049,8 @@ function iniciarChecklist(dir) {
   S.checkAtual = dir;
   if (!S.checkDraft[dir]) S.checkDraft[dir] = { inicio: new Date().toISOString(), itens: {} };
   const d = S.checkDraft[dir]; d.coment = d.coment || {}; d.os = d.os || {}; d.campos = d.campos || {};
+  // Cronômetro do checklist (mesmo formato do cronômetro da OS); rascunhos antigos contam desde o início
+  if (!d.tm) d.tm = { inicio: d.inicio, acumulado: 0, rodando: d.inicio };
   Object.values(d.itens).forEach(it => { if (LEGADO_RESULT[it.resultado]) it.resultado = LEGADO_RESULT[it.resultado]; });
   const key = (p, v) => p.seq + '|' + v;
   const medida = v => v.charAt(0) === '#';
@@ -1058,6 +1068,7 @@ function iniciarChecklist(dir) {
       <div class="os-num" style="margin-top:10px">OS ${esc(o.diretriz)}${ck.rota ? ' · Rota ' + esc(ck.rota) : ''}</div>
       <div style="font-weight:700">${esc(ck.nome || o.descricao)}</div>
       <div class="hint" style="color:#c7d6ee">${ck.area ? esc(ck.area) + ' · ' : ''}${esc(S.executante.apelido)} (${esc(S.executante.matricula)}) · início ${new Date(d.inicio).toLocaleString('pt-BR')}${ck.previsto ? ' · previsto ' + num(ck.previsto) + ' h' : ''}</div>
+      <div class="ck-timer" id="ck-timer"></div>
       ${(ck.campos || []).map(c => `<input class="ck-campo" data-campo="${esc(c)}" placeholder="${esc(c)}" value="${esc(d.campos[c] || '')}" style="width:100%;margin-top:8px;padding:8px;border:0;border-radius:8px">`).join('')}
       <div class="row" style="margin-top:8px;justify-content:space-between"><span class="tag" id="ck-prog"></span><button class="btn light small" id="ck-todos-ok">Pendentes = OK</button></div>
     </div>
@@ -1076,13 +1087,26 @@ function iniciarChecklist(dir) {
         <input class="obs" placeholder="Comentário" value="${esc(d.coment[p.seq] || '')}">
       </div>`).join('')}
     <label class="hint" style="display:block;margin:6px 2px 12px">Tempo realizado (h)
-      <input id="ck-tempo" type="number" step="0.25" min="0" placeholder="se vazio, calcula pelo início/fim" style="width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;margin-top:4px">
+      <input id="ck-tempo" type="number" step="0.25" min="0" placeholder="se vazio, usa o cronômetro do checklist" style="width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;margin-top:4px">
     </label>
     <button class="btn primary block" id="ck-finalizar">Finalizar checklist</button>
     <p class="hint center">As respostas ficam salvas mesmo sem sinal.</p>`;
 
   const respondidos = () => pontos.reduce((n, p) => n + p.verificacoes.filter(v => (d.itens[key(p, v)] || {}).resultado).length, 0);
   const atualizarProg = () => { $('#ck-prog').textContent = `${respondidos()}/${total} respondidos`; };
+  const desenharTimer = () => {
+    const tm = d.tm;
+    $('#ck-timer').innerHTML = `<span class="ck-timer-lbl">${tm.rodando ? 'Cronômetro' : 'Cronômetro pausado'}</span>
+      <span class="ck-timer-val ${tm.rodando ? '' : 'paused'}">${tm.rodando ? '⏱' : '⏸'} <b data-cktimer="${esc(dir)}">${fmtMs(tempoMs(tm))}</b></span>
+      <button class="btn small ${tm.rodando ? 'pause' : 'go'}" id="ck-pausar">${tm.rodando ? '⏸ Pausar' : '▶ Continuar'}</button>`;
+    $('#ck-pausar').onclick = () => {
+      const agora = new Date();
+      if (tm.rodando) { tm.acumulado = tempoMs(tm); tm.rodando = null; }
+      else tm.rodando = agora.toISOString();
+      salvarDraft(); desenharTimer();
+    };
+  };
+  desenharTimer();
   el.querySelectorAll('.ck-campo').forEach(i => i.oninput = () => { d.campos[i.dataset.campo] = i.value; salvarDraft(); });
   el.querySelectorAll('.check-item').forEach(box => {
     const p = pontos.find(x => String(x.seq) === box.dataset.seq);
@@ -1125,7 +1149,7 @@ function iniciarChecklist(dir) {
     const falta = total - respondidos();
     if (falta && !confirm(`${falta} verificação(ões) sem resposta. Finalizar mesmo assim?`)) return;
     const fim = new Date();
-    const calc = Math.round((fim - new Date(d.inicio)) / 36e5 * 100) / 100;
+    const calc = Math.round(tempoMs(d.tm) / 36e5 * 100) / 100;   // cronômetro, sem as pausas
     const tempo = parseFloat($('#ck-tempo').value);
     const itens = [];
     pontos.forEach(p => p.verificacoes.forEach(v => itens.push({ seq: p.seq, li: p.li || '', ponto: p.desc, verificacao: rotulo(v),
