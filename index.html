@@ -128,6 +128,13 @@ main { max-width: 760px; margin: 0 auto; padding: 14px 16px 40px; }
 .midia-del { position: absolute; top: 4px; right: 4px; width: 26px; height: 26px; border-radius: 50%; border: 0; background: rgba(0,0,0,.6); color: #fff; font-size: 16px; line-height: 26px; padding: 0; cursor: pointer; }
 .warn { background: #fff3d6; color: #6b4e00; border-radius: 10px; padding: 10px; font-size: 13px; margin-top: 10px; }
 .warn ul { margin: 6px 0 0; padding-left: 18px; }
+.sugestoes { border: 1px solid var(--line); border-radius: 10px; margin-top: 6px; max-height: 300px; overflow-y: auto; background: var(--card); }
+.sugestoes button { display: block; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); padding: 9px 10px; color: var(--text); cursor: pointer; }
+.sugestoes button:last-child { border-bottom: 0; }
+.sugestoes button:active, .sugestoes button:hover { background: var(--bg); }
+.sugestoes b { display: block; font-size: 14px; }
+.sugestoes span { display: block; font-size: 12px; color: var(--muted); }
+.sugestoes .hint { padding: 8px 10px; }
 
 .check-head { background: var(--navy-800); color: #fff; border-radius: var(--radius); padding: 14px; margin-bottom: 12px; }
 .check-head .row { justify-content: space-between; }
@@ -240,8 +247,8 @@ main { max-width: 760px; margin: 0 auto; padding: 14px 16px 40px; }
         </label>
 
         <label>ID Objeto *
-          <input name="idObjeto" id="os-objeto" list="lista-objetos" required placeholder="Código ou nome do equipamento">
-          <datalist id="lista-objetos"></datalist>
+          <input name="idObjeto" id="os-objeto" required placeholder="Código ou nome do equipamento" autocomplete="off" spellcheck="false">
+          <div id="os-sugestoes" class="sugestoes hidden"></div>
           <small id="os-objeto-desc" class="hint"></small>
         </label>
 
@@ -410,6 +417,10 @@ const DemoApi = {
     const p = d.executantes.find(x => String(x.matricula) === String(auth && auth.matricula)) || {};
     return Object.assign({}, d, { executantes: [], executante: p.apelido, matricula: p.matricula, geradoEm: new Date().toISOString() });
   },
+  async getAtivos() {
+    await wait(200);
+    return { versao: 'demo', itens: (window.DEMO_DATA.objetos || []).map(([c, d]) => [c, d, '']) };
+  },
   async syncRegistros(regs) {
     await wait(600);
     if (!navigator.onLine) throw new Error('offline');
@@ -424,6 +435,7 @@ const S = {
   auth: null,          // sessão da conta: { matricula, token } (guardada no aparelho)
   exigeLogin: false,   // tela de login aberta (não pode ser fechada)
   boot: null,          // dados da planilha para este executante
+  ativos: null,        // árvore de ativos { versao, itens: [[código, descrição, pai]] } (igual para todos)
   registros: [],       // tudo que foi registrado neste aparelho
   checkDraft: {},      // respostas de checklist em andamento
   timers: {},          // cronômetro por OS em andamento: { diretriz: { inicio } }
@@ -456,6 +468,7 @@ async function iniciar() {
   S.timers = (await Store.get('timers')) || {};
   Object.keys(S.timers).forEach(k => { S.timers[k] = normTimer(S.timers[k]); });
   S.auth = await Store.get('auth');
+  S.ativos = await Store.get('ativos');
   ligarEventos();
   setInterval(tickTimers, 1000);
   atualizarRede();
@@ -592,7 +605,22 @@ async function atualizarDados(avisar) {
     if (avisar) toast('Programação baixada e salva no aparelho');
   } catch (e) {
     if (avisar) toast('Não foi possível baixar a programação');
+    return;
   }
+  atualizarAtivos();
+}
+
+// Árvore de ativos: só baixa quando a versão na planilha muda (é grande, ~10 mil objetos)
+async function atualizarAtivos() {
+  const v = S.boot && S.boot.ativosVersao;
+  if (!v || (S.ativos && S.ativos.versao === v)) return;
+  try {
+    const a = await Api.call('getAtivos');
+    if (!a || !a.itens) return;
+    S.ativos = a; idxAtivos = null;
+    await Store.set('ativos', a);
+    mostrarInfoObjeto();
+  } catch (e) { }
 }
 
 // ---------------- Sincronização ----------------
@@ -1010,8 +1038,60 @@ function preencherFormOs() {
   const sint = (listas.sintoma && listas.sintoma.length) ? listas.sintoma : CONFIG.SINTOMA;
   $('#os-descoberta').innerHTML = '<option value="">Selecione</option>' + desc.map(v => `<option>${esc(v)}</option>`).join('');
   $('#os-sintoma').innerHTML = '<option value="">Selecione</option>' + sint.map(v => `<option>${esc(v)}</option>`).join('');
-  const objs = (S.boot && S.boot.objetos) || [];
-  $('#lista-objetos').innerHTML = objs.map(([c, d]) => `<option value="${esc(c)}">${esc(d)}</option>`).join('');
+  idxAtivos = null; // a lista de objetos pode ter mudado
+}
+
+// ---------- Busca de equipamento (árvore de ativos + objetos da Os Ativas) ----------
+let idxAtivos = null; // { porCod: Map(código -> [descrição, pai]), lista: [[código, descrição, pai, textoBusca]] }
+const semAcento = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
+
+function indiceAtivos() {
+  if (idxAtivos) return idxAtivos;
+  const porCod = new Map();
+  ((S.ativos && S.ativos.itens) || []).forEach(([c, d, p]) => porCod.set(c, [d, p]));
+  // objetos da Os Ativas que não estão na árvore (ex.: árvore ainda não baixada)
+  ((S.boot && S.boot.objetos) || []).forEach(([c, d]) => { if (c && !porCod.has(c)) porCod.set(c, [d, '']); });
+  const lista = [];
+  porCod.forEach(([d, p], c) => lista.push([c, d, p, semAcento(c + ' ' + d)]));
+  return (idxAtivos = { porCod, lista });
+}
+
+// Caminho do objeto na árvore: pai › avô › ... (até 3 níveis)
+function caminhoAtivo(cod) {
+  const { porCod } = indiceAtivos(), partes = [];
+  let p = (porCod.get(cod) || [])[1];
+  for (let i = 0; p && i < 3; i++) {
+    const o = porCod.get(p);
+    partes.push(o && o[0] ? `${p} ${o[0]}` : p);
+    p = o && o[1];
+  }
+  return partes.join(' › ');
+}
+
+function buscarAtivos(q) {
+  const termos = semAcento(q).split(/\s+/).filter(Boolean);
+  if (!termos.length) return [];
+  const { lista } = indiceAtivos(), qc = semAcento(q).trim(), achados = [];
+  for (const it of lista) {
+    if (termos.every(t => it[3].includes(t))) {
+      const cod = semAcento(it[0]);
+      achados.push([cod === qc ? 0 : cod.startsWith(qc) ? 1 : 2, it]);
+    }
+  }
+  achados.sort((a, b) => a[0] - b[0] || a[1][0].localeCompare(b[1][0]));
+  return achados.map(x => x[1]);
+}
+
+function mostrarSugestoes() {
+  const box = $('#os-sugestoes'), q = $('#os-objeto').value.trim();
+  const { porCod } = indiceAtivos();
+  if (q.length < 2 || porCod.has(q)) { box.classList.add('hidden'); return; }
+  const res = buscarAtivos(q), MAX = 30;
+  box.innerHTML = res.length
+    ? res.slice(0, MAX).map(([c, d]) => `<button type="button" data-cod="${esc(c)}"><b>${esc(c)}</b><span>${esc(d)}</span></button>`).join('')
+      + (res.length > MAX ? `<p class="hint">Mais ${res.length - MAX} resultados: digite mais palavras para filtrar.</p>` : '')
+    : '<p class="hint">Nenhum equipamento encontrado.</p>';
+  box.classList.remove('hidden');
 }
 
 function abrirCriarOs(pre) {
@@ -1028,9 +1108,10 @@ function abrirCriarOs(pre) {
 
 function mostrarInfoObjeto() {
   const cod = $('#os-objeto').value.trim();
-  const objs = (S.boot && S.boot.objetos) || [];
-  const o = objs.find(x => x[0] === cod);
-  $('#os-objeto-desc').textContent = o ? o[1] : (cod ? 'Objeto não encontrado na lista (será enviado como digitado)' : '');
+  const o = indiceAtivos().porCod.get(cod);
+  const cam = o ? caminhoAtivo(cod) : '';
+  $('#os-objeto-desc').textContent = o ? (o[0] || '') + (cam ? ' · em ' + cam : '')
+    : (cod ? 'Objeto não encontrado na lista (será enviado como digitado)' : '');
   const abertas = ((S.boot && S.boot.osAbertasPorObjeto) || {})[cod] || [];
   const box = $('#os-duplicadas');
   if (abertas.length) {
@@ -1042,7 +1123,14 @@ function mostrarInfoObjeto() {
 
 function ligarFormOs() {
   const f = $('#form-os');
-  $('#os-objeto').addEventListener('input', mostrarInfoObjeto);
+  $('#os-objeto').addEventListener('input', () => { mostrarInfoObjeto(); mostrarSugestoes(); });
+  $('#os-sugestoes').addEventListener('click', e => {
+    const b = e.target.closest('button[data-cod]');
+    if (!b) return;
+    $('#os-objeto').value = b.dataset.cod;
+    $('#os-sugestoes').classList.add('hidden');
+    mostrarInfoObjeto();
+  });
   f.onsubmit = async e => {
     e.preventDefault();
     for (const m of midias) await Store.set('midia:' + m.id, { tipo: m.tipo, mime: m.blob.type, blob: m.blob, criadoEm: new Date().toISOString() });
@@ -1052,7 +1140,7 @@ function ligarFormOs() {
       midias: midias.map(m => ({ id: m.id, tipo: m.tipo, mime: m.blob.type, tamanho: m.blob.size })),
       qtdFotos: midias.filter(m => m.tipo === 'foto').length, qtdVideos: midias.filter(m => m.tipo === 'video').length
     });
-    f.reset(); limparMidias(); $('#audio-status').textContent = ''; $('#os-duplicadas').classList.add('hidden'); $('#os-objeto-desc').textContent = ''; $('#os-origem').textContent = '';
+    f.reset(); limparMidias(); $('#audio-status').textContent = ''; $('#os-duplicadas').classList.add('hidden'); $('#os-sugestoes').classList.add('hidden'); $('#os-objeto-desc').textContent = ''; $('#os-origem').textContent = '';
     renderOsCriadas();
     toast(navigator.onLine ? 'OS salva, enviando…' : 'OS salva no aparelho, será enviada quando houver sinal');
     if (S.osRetorno && S.osPonto && S.checkDraft[S.osRetorno]) { S.checkDraft[S.osRetorno].os[S.osPonto] = true; Store.set('checkDraft', S.checkDraft); }
