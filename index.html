@@ -147,6 +147,10 @@ main { max-width: 760px; margin: 0 auto; padding: 14px 16px 40px; }
 .seg button.sel[data-v="OK"] { background: var(--ok); color: #fff; border-color: var(--ok); }
 .seg button.sel[data-v="NOK"] { background: var(--nok); color: #fff; border-color: var(--nok); }
 .seg button.sel[data-v="NA"] { background: var(--muted); color: #fff; border-color: var(--muted); }
+.seg.seg4 { grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.seg.seg4 button { font-size: 12.5px; line-height: 1.15; padding: 7px 2px; min-height: 40px; }
+.seg button.sel[data-v="NR"] { background: #d98a1c; color: #fff; border-color: #d98a1c; }
+.seg button.sel[data-v="PI"] { background: var(--muted); color: #fff; border-color: var(--muted); }
 .seg button.sel-tab { background: var(--navy-800); color: #fff; border-color: var(--navy-800); }
 .check-item input { width: 100%; margin-top: 8px; padding: 9px; border: 1px solid var(--line); border-radius: 8px; }
 .check-item .medida { margin-top: 0; }
@@ -1024,6 +1028,9 @@ function pontosDaRota(o) {
   return o.tarefas.map(t => ({ seq: t.tarefa, li: o.objeto, desc: t.descricao, verificacoes: [''] }));
 }
 
+// Respostas de verificação (o servidor grava NR/PI por extenso no Retorno Checklist; "NA" só existe em rascunhos antigos)
+const ROTULO_RESULT = { OK: 'OK', NOK: 'Não OK', NR: 'Não realizado', PI: 'Ponto inexistente' };
+
 function iniciarChecklist(dir) {
   const o = acharOs(dir);
   const pontos = pontosDaRota(o);
@@ -1059,8 +1066,8 @@ function iniciarChecklist(dir) {
         ${p.verificacoes.map(v => { const it = d.itens[key(p, v)] || {}; return `
           ${v ? `<div class="hint" style="margin:4px 0">${esc(rotulo(v))}</div>` : ''}
           ${medida(v) ? `<input class="medida" type="number" step="any" inputmode="decimal" data-verif="${esc(v)}" placeholder="Valor" value="${esc(it.resultado || '')}">`
-          : `<div class="seg" data-verif="${esc(v)}">${['OK', 'NOK', 'NA'].map(r =>
-            `<button data-v="${r}" class="${it.resultado === r ? 'sel' : ''}">${r === 'NOK' ? 'Não OK' : r === 'NA' ? 'N/A' : 'OK'}</button>`).join('')}</div>`}`; }).join('')}
+          : `<div class="seg seg4" data-verif="${esc(v)}">${['OK', 'NOK', 'NR', 'PI'].map(r =>
+            `<button data-v="${r}" class="${it.resultado === r ? 'sel' : ''}">${ROTULO_RESULT[r]}</button>`).join('')}</div>`}`; }).join('')}
         <input class="obs" placeholder="Comentário" value="${esc(d.coment[p.seq] || '')}">
       </div>`).join('')}
     <label class="hint" style="display:block;margin:6px 2px 12px">Tempo realizado (h)
