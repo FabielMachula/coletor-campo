@@ -1,6 +1,6 @@
 {
-  "name": "Coletor de Campo SAMA",
-  "short_name": "Coletor SAMA",
+  "name": "Sama Mobile",
+  "short_name": "Sama Mobile",
   "description": "Programação, rotas de inspeção e abertura de OS da manutenção.",
   "start_url": "./",
   "scope": "./",

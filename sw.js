@@ -1,6 +1,6 @@
 // Service worker do Coletor de Campo SAMA: guarda o app no celular para abrir sem internet.
 // A versão é trocada automaticamente pelo build_pwa.py sempre que o app muda.
-const VERSAO = 'd910f6bb27';
+const VERSAO = '6ce7483566';
 const CACHE = 'coletor-' + VERSAO;
 const ARQUIVOS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 

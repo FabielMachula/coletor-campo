@@ -6,10 +6,10 @@
   <link rel="icon" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Coletor SAMA">
+  <meta name="apple-mobile-web-app-title" content="Sama Mobile">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Coletor de Campo SAMA</title>
+  <title>Sama Mobile</title>
   <style>
 :root {
   --navy-900: #061630;
@@ -122,7 +122,7 @@ main { max-width: 760px; margin-right: auto; padding: 14px 16px 40px; }
   border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--text);
 }
 .form textarea { resize: vertical; }
-.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.grid2 { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 10px; }
 .hint { font-size: 12px; color: var(--muted); font-weight: 400; }
 /* Ícones SVG */
 .ic { width: 1.15em; height: 1.15em; vertical-align: -0.2em; margin-right: 6px; flex: none; }
@@ -160,9 +160,41 @@ main { max-width: 760px; margin-right: auto; padding: 14px 16px 40px; }
 .check-head { background: var(--navy-800); color: #fff; border-radius: var(--radius); padding: 14px; margin-bottom: 12px; }
 .check-head .row { justify-content: space-between; }
 .check-head .os-num { color: #9cc0f5; }
-.check-item { background: #fff; border-radius: var(--radius); padding: 12px; margin-bottom: 10px; }
-.check-item .q { font-weight: 600; margin-bottom: 8px; }
-.seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.check-item { background: #fff; border-radius: var(--radius); padding: 0 12px 12px; margin-bottom: 16px; overflow: hidden;
+  border: 1px solid #cdd8e6; border-left: 5px solid var(--navy-600); box-shadow: 0 2px 6px rgba(10,34,64,.12); }
+.check-item.feito { border-left-color: var(--ok); }
+.check-item.nok { border-left-color: var(--nok); }
+/* Cabeçalho do ponto: faixa com número, código e nome */
+.ck-head { display: flex; align-items: center; gap: 10px; margin: 0 -12px 6px; padding: 10px 12px; background: #e8eef7; border-bottom: 1px solid #cdd8e6; }
+.ck-num { flex: none; min-width: 30px; height: 30px; padding: 0 6px; border-radius: 15px; display: grid; place-items: center;
+  background: var(--navy-800); color: #fff; font-weight: 800; font-size: 14px; }
+.check-item.feito .ck-num { background: var(--ok); }
+.check-item.nok .ck-num { background: var(--nok); }
+.ck-tit { flex: 1; min-width: 0; }
+.ck-li { font-size: 12px; font-weight: 700; color: var(--navy-600); letter-spacing: .3px; }
+.check-item .q { font-weight: 800; font-size: 16px; color: var(--navy-800); line-height: 1.25; margin: 0; }
+.ck-st { flex: none; font-size: 11px; font-weight: 700; color: var(--muted); }
+.check-item.feito .ck-st { color: var(--ok); }
+.check-item.nok .ck-st { color: var(--nok); }
+.check-item .ck-os-item { display: block; margin: 0 0 2px auto; }
+.check-item > .hint { font-weight: 700; color: var(--text); }
+/* Observações do ponto */
+.ck-obs { display: block; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 12px; font-weight: 700; color: var(--text); }
+.ck-obs textarea { display: block; width: 100%; box-sizing: border-box; margin-top: 6px; padding: 10px; resize: vertical; min-height: 52px;
+  border: 1px solid #b9c6d8; border-radius: 8px; background: #fbfcfe; font: inherit; font-size: 15px; font-weight: 500; color: var(--text); line-height: 1.35; }
+.ck-obs textarea::placeholder { color: #7b8aa0; font-weight: 400; }
+.ck-obs textarea:focus { outline: none; border-color: var(--navy-600); background: #fff; box-shadow: 0 0 0 3px rgba(27,69,121,.12); }
+/* Tempo realizado, no fim do checklist */
+.ck-tempo { background: #fff; border: 1px solid #cdd8e6; border-left: 5px solid var(--navy-800); border-radius: var(--radius);
+  box-shadow: 0 2px 6px rgba(10,34,64,.12); padding: 12px; margin: 6px 0 14px; }
+.ck-tempo label { display: block; font-size: 15px; line-height: 1.3; font-weight: 800; color: var(--navy-800); }
+.ck-tempo input { display: block; width: 100%; box-sizing: border-box; margin: 8px 0 6px; padding: 10px 12px; border: 1px solid #b9c6d8; border-radius: 8px;
+  background: #fbfcfe; font: inherit; font-size: 20px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+.ck-tempo input::placeholder { color: #7b8aa0; font-weight: 400; font-size: 15px; }
+.ck-tempo input:focus { outline: none; border-color: var(--navy-600); background: #fff; box-shadow: 0 0 0 3px rgba(27,69,121,.12); }
+.ck-tempo-aviso { font-size: 12px; line-height: 1.35; color: #8a5a0b; background: #fff6e5; border: 1px solid #f1d9a8; border-radius: 8px; padding: 8px 10px; }
+.ck-tempo #ck-finalizar { margin-top: 12px; }
+.seg { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 6px; }
 .seg button { border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 9px 4px; font-weight: 600; cursor: pointer; }
 .seg button.sel[data-v="OK"] { background: var(--ok); color: #fff; border-color: var(--ok); }
 .seg button.sel[data-v="NOK"] { background: var(--nok); color: #fff; border-color: var(--nok); }
@@ -172,22 +204,26 @@ main { max-width: 760px; margin-right: auto; padding: 14px 16px 40px; }
   padding-right: 20px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23667085' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat; background-position: right 7px center; background-size: 12px; }
 .seg .seg-mais.sel.sel { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); }
-.seg.seg3 { grid-template-columns: 1fr 1fr 1.45fr; }
-.seg .seg-mais.sel { background: #d98a1c; color: #fff; border-color: #d98a1c; font-size: 13px; }
+.seg.seg3 { grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(0,1.45fr); }
+/* Opção escolhida em Outros: texto completo numa linha abaixo dos 3 quadrados */
+.seg[data-outro]::after { content: attr(data-outro); grid-column: 1 / -1; font-size: 12px; font-weight: 700; color: #b06e10; margin-top: -2px; }
+.seg button { white-space: nowrap; }
+.seg .seg-mais.sel { background-color: #d98a1c; color: #fff; border-color: #d98a1c; font-size: 13px; }
+.seg .seg-mais { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; }
 .seg .seg-mais option { color: #000; background: #fff; }
 .seg button.sel-tab { background: var(--navy-800); color: #fff; border-color: var(--navy-800); }
 .check-item input { width: 100%; margin-top: 8px; padding: 9px; border: 1px solid var(--line); border-radius: 8px; }
 .check-item .medida { margin-top: 0; }
 .check-item .seg + .hint, .check-item .medida + .hint { margin-top: 10px !important; }
 
-.kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.kpis { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 10px; margin-bottom: 12px; }
 .kpi { background: #fff; border-radius: var(--radius); padding: 14px; }
 .kpi .v { font-size: 26px; font-weight: 800; color: var(--navy-800); }
 .kpi .l { font-size: 12px; color: var(--muted); }
 .kpi .bar { height: 6px; background: #e8eef7; border-radius: 3px; margin-top: 8px; overflow: hidden; }
 .kpi .bar span { display: block; height: 100%; background: var(--navy-600); }
 .bars { display: flex; flex-direction: column; gap: 8px; }
-.bars .b { display: grid; grid-template-columns: 64px 1fr 76px; align-items: center; gap: 8px; font-size: 12px; }
+.bars .b { display: grid; grid-template-columns: 64px minmax(0,1fr) 76px; align-items: center; gap: 8px; font-size: 12px; }
 .bars .track { position: relative; height: 16px; background: #f2f5f9; border-radius: 4px; overflow: hidden; }
 .bars .plan { position: absolute; top: 0; bottom: 0; left: 0; background: #b9cbe4; }
 .bars .real { position: absolute; top: 4px; bottom: 4px; left: 0; background: var(--navy-800); border-radius: 2px; }
@@ -215,7 +251,7 @@ main { max-width: 760px; margin-right: auto; padding: 14px 16px 40px; }
 .task .row { margin-top: 8px; }
 .task input[type=number] { width: 80px; padding: 8px; border: 1px solid var(--line); border-radius: 8px; }
 .task.done { border-left: 4px solid var(--ok); }
-.hrs3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+.hrs3 { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; margin-top: 10px; }
 .hcampo { display: flex; flex-direction: column; justify-content: space-between; gap: 4px; border-radius: 10px; padding: 8px 10px; min-height: 64px; }
 .hcampo > span { font-size: 12px; font-weight: 600; line-height: 1.2; }
 .hcampo b { font-size: 20px; font-variant-numeric: tabular-nums; }
@@ -227,6 +263,15 @@ main { max-width: 760px; margin-right: auto; padding: 14px 16px 40px; }
 .btn-fin-tar { margin-top: 8px; padding: 11px; font-size: 15px; font-weight: 700; }
 .btn-fin-os.bloq { opacity: .55; }
 @media (max-width: 360px) { .hcampo b, .hcampo.edit input { font-size: 17px; } }
+/* Telas estreitas (com a barra lateral sobra pouco espaço): rótulos e botões menores para não cortar */
+@media (max-width: 400px) {
+  .hcampo { padding: 8px 6px; }
+  .hcampo > span { font-size: 10.5px; overflow-wrap: anywhere; }
+  .seg { gap: 5px; }
+  .seg button { padding: 9px 2px; font-size: 14px; }
+  .seg .seg-mais { padding-left: 2px; font-size: 14px; }
+  main { padding-left: 10px; padding-right: 10px; }
+}
 .btn.confirmando { outline: 3px solid #ffcc00; }
 .btn-fin-os { margin-top: 12px; padding: 13px; font-size: 16px; font-weight: 700; }
 .os-fin { margin-top: 12px; padding: 12px; border-radius: 10px; background: #dff3e7; color: var(--ok); font-weight: 700; text-align: center; }
@@ -243,15 +288,17 @@ main { max-width: 760px; margin-right: auto; padding: 14px 16px 40px; }
 .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 60; background: var(--navy-900); color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 14px; max-width: calc(100% - 32px); }
 /* Início: quadrados de atalho */
 .ola { margin: 4px 0 14px; font-size: 18px; color: var(--navy-800); }
-.tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-@media (min-width: 760px) { .tiles { grid-template-columns: repeat(4, 1fr); gap: 14px; } }
+.tiles { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }
+@media (min-width: 760px) { .tiles { grid-template-columns: repeat(4, minmax(0,1fr)); gap: 14px; } }
 .tile {
   aspect-ratio: 1; border: 0; border-radius: var(--radius); background: #fff; color: var(--navy-800); cursor: pointer;
   box-shadow: 0 1px 3px rgba(10,34,64,.1); padding: 10px 8px;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center;
 }
 .tile .ic { width: 34px; height: 34px; color: var(--navy-600); }
-.tile-t { font-weight: 700; font-size: 14px; line-height: 1.2; }
+.tile-t { font-weight: 700; font-size: 14px; line-height: 1.2; overflow-wrap: anywhere; }
+.tile { min-width: 0; }
+.kpi { min-width: 0; overflow-wrap: anywhere; }
 .tile-s { font-size: 11px; line-height: 1.25; color: var(--muted, #5b6b80); min-height: 1em; }
 .tile:active { background: var(--navy-800); color: #fff; }
 .tile:active .ic, .tile:active .tile-s { color: #fff; }
@@ -263,7 +310,7 @@ main { max-width: 760px; margin-right: auto; padding: 14px 16px 40px; }
     <div class="brand">
       <span class="logo">S</span>
       <div class="brand-text">
-        <div class="title">Coletor de Campo</div>
+        <div class="title">Sama Mobile</div>
         <div class="subtitle" id="semana-info">Manutenção SAMA</div>
       </div>
     </div>
@@ -400,7 +447,7 @@ main { max-width: 760px; margin-right: auto; padding: 14px 16px 40px; }
   <script>window.COLETOR_API = "https://script.google.com/macros/s/AKfycbz2tc8Eq7EGQ2DeHG1y0vLFCvnn7Qvy4DHmqU5Nb5YtJRbBclqJYUyXJNl5PEk3wdzf/exec";</script>
 <script>
 // =========================================================================
-// Coletor de Campo SAMA — lógica do app (roda no navegador do celular)
+// Sama Mobile (antigo Coletor de Campo SAMA) — lógica do app (roda no navegador do celular)
 //
 // Como funciona o offline:
 // - Tudo que vem da planilha (programação, objetos) é guardado no aparelho (IndexedDB).
@@ -607,7 +654,7 @@ function telaLogin(msg, modo) {
   S.exigeLogin = true;
   $('#modal-close').classList.add('hidden');
   const criar = modo === 'criar';
-  abrirModal(`<h2 style="margin-bottom:4px">Coletor de Campo</h2>
+  abrirModal(`<h2 style="margin-bottom:4px">Sama Mobile</h2>
     <div class="seg" style="grid-template-columns:1fr 1fr;margin:12px 0">
       <button type="button" data-modo="entrar" class="${criar ? '' : 'sel-tab'}">Entrar</button>
       <button type="button" data-modo="criar" class="${criar ? 'sel-tab' : ''}">Criar conta</button>
@@ -1239,27 +1286,40 @@ function iniciarChecklist(dir) {
       <div class="row" style="margin-top:8px;justify-content:space-between"><span class="tag" id="ck-prog"></span><button class="btn light small" id="ck-todos-ok">Pendentes = OK</button></div>
     </div>
     ${pontos.map(p => `<div class="check-item" data-seq="${esc(p.seq)}">
-        <div class="row" style="justify-content:space-between">
-          <div class="meta"><span class="tag">${esc(p.seq)}</span>${p.li ? `<span>${esc(p.li)}</span>` : ''}</div>
-          <button class="btn link small ck-os-item">${d.os[p.seq] ? ic('check') + 'OS aberta' : ic('mais') + 'Abrir OS'}</button>
+        <div class="ck-head">
+          <span class="ck-num">${esc(p.seq)}</span>
+          <div class="ck-tit">${p.li ? `<div class="ck-li">${esc(p.li)}</div>` : ''}<div class="q">${esc(p.desc)}</div></div>
+          <span class="ck-st"></span>
         </div>
-        <div class="q">${esc(p.desc)}</div>
+        <button class="btn link small ck-os-item">${d.os[p.seq] ? ic('check') + 'OS aberta' : ic('mais') + 'Abrir OS'}</button>
         ${p.verificacoes.map(v => { const it = d.itens[key(p, v)] || {}; return `
           ${v ? `<div class="hint" style="margin:4px 0">${esc(rotulo(v))}</div>` : ''}
           ${medida(v) ? `<input class="medida" type="number" step="any" inputmode="decimal" data-verif="${esc(v)}" placeholder="Valor" value="${esc(it.resultado || '')}">`
-          : `<div class="seg seg3" data-verif="${esc(v)}">${['OK', 'NOK'].map(r =>
+          : `<div class="seg seg3" data-verif="${esc(v)}"${OUTROS_RESULT.includes(it.resultado) ? ` data-outro="${esc(it.resultado)}"` : ''}>${['OK', 'NOK'].map(r =>
             `<button data-v="${r}" class="${it.resultado === r ? 'sel' : ''}">${r === 'NOK' ? 'Não OK' : 'OK'}</button>`).join('')}<select class="seg-mais${OUTROS_RESULT.includes(it.resultado) ? ' sel' : ''}">
               <option value="">Outros</option>${OUTROS_RESULT.map(r => `<option${it.resultado === r ? ' selected' : ''}>${esc(r)}</option>`).join('')}</select></div>`}`; }).join('')}
-        <input class="obs" placeholder="Comentário" value="${esc(d.coment[p.seq] || '')}">
+        <label class="ck-obs">Observações<textarea class="obs" rows="2" placeholder="Anote o que viu neste ponto (opcional)">${esc(d.coment[p.seq] || '')}</textarea></label>
       </div>`).join('')}
-    <label class="hint" style="display:block;margin:6px 2px 12px">Tempo realizado (h)
-      <input id="ck-tempo" type="number" step="0.25" min="0" placeholder="se vazio, usa o cronômetro do checklist" style="width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;margin-top:4px">
-    </label>
-    <button class="btn primary block" id="ck-finalizar">Finalizar checklist</button>
+    <div class="ck-tempo">
+      <label for="ck-tempo">Apontamento do tempo total da rota de inspeção (h)</label>
+      <input id="ck-tempo" type="number" step="0.25" min="0" inputmode="decimal" placeholder="Ex.: 1,5">
+      <div class="ck-tempo-aviso" id="ck-tempo-aviso">Sem preenchimento, ao finalizar será apontado o tempo do cronômetro (sem as pausas).</div>
+      <button class="btn primary block" id="ck-finalizar">Finalizar checklist</button>
+    </div>
     <p class="hint center">As respostas ficam salvas mesmo sem sinal.</p>`;
 
   const respondidos = () => pontos.reduce((n, p) => n + p.verificacoes.filter(v => (d.itens[key(p, v)] || {}).resultado).length, 0);
-  const atualizarProg = () => { $('#ck-prog').textContent = `${respondidos()}/${total} respondidos`; };
+  const atualizarProg = () => {
+    $('#ck-prog').textContent = `${respondidos()}/${total} respondidos`;
+    // Situação de cada ponto: borda verde quando todas as verificações têm resposta, vermelha se houver Não OK
+    el.querySelectorAll('.check-item').forEach(box => {
+      const p = pontos.find(x => String(x.seq) === box.dataset.seq); if (!p) return;
+      const res = p.verificacoes.map(v => (d.itens[key(p, v)] || {}).resultado).filter(r => r !== undefined && r !== '');
+      const nok = res.includes('NOK'), feito = res.length === p.verificacoes.length;
+      box.classList.toggle('feito', feito && !nok); box.classList.toggle('nok', nok);
+      box.querySelector('.ck-st').textContent = nok ? 'Não OK' : feito ? 'Feito' : `${res.length}/${p.verificacoes.length}`;
+    });
+  };
   const desenharTimer = () => {
     const tm = d.tm;
     $('#ck-timer').innerHTML = `<span class="ck-timer-lbl">${tm.rodando ? 'Cronômetro' : 'Cronômetro pausado'}</span>
@@ -1282,7 +1342,7 @@ function iniciarChecklist(dir) {
         const k = key(p, seg.dataset.verif);
         d.itens[k] = Object.assign(d.itens[k] || {}, { resultado: b.dataset.v });
         seg.querySelectorAll('button').forEach(x => x.classList.toggle('sel', x === b));
-        if (mais) { mais.value = ''; mais.classList.remove('sel'); }
+        if (mais) { mais.value = ''; mais.classList.remove('sel'); delete seg.dataset.outro; }
         salvarDraft(); atualizarProg();
       });
       if (mais) mais.onchange = () => {
@@ -1290,6 +1350,7 @@ function iniciarChecklist(dir) {
         d.itens[k] = Object.assign(d.itens[k] || {}, { resultado: mais.value });
         seg.querySelectorAll('button').forEach(x => x.classList.remove('sel'));
         mais.classList.toggle('sel', !!mais.value);
+        if (mais.value) seg.dataset.outro = mais.value; else delete seg.dataset.outro;
         salvarDraft(); atualizarProg();
       };
     });
@@ -1311,12 +1372,14 @@ function iniciarChecklist(dir) {
     pontos.forEach(p => p.verificacoes.forEach(v => { const k = key(p, v); if (!medida(v) && !(d.itens[k] || {}).resultado) d.itens[k] = Object.assign(d.itens[k] || {}, { resultado: 'OK' }); }));
     salvarDraft(); iniciarChecklist(dir);
   };
+  $('#ck-tempo').oninput = () => $('#ck-tempo-aviso').classList.toggle('hidden', $('#ck-tempo').value !== '');
   $('#ck-finalizar').onclick = async () => {
     const falta = total - respondidos();
     if (falta && !confirm(`${falta} verificação(ões) sem resposta. Finalizar mesmo assim?`)) return;
     const fim = new Date();
     const calc = Math.round(tempoMs(d.tm) / 36e5 * 100) / 100;   // cronômetro, sem as pausas
     const tempo = parseFloat($('#ck-tempo').value);
+    if (isNaN(tempo) && !confirm(`O apontamento do tempo total está vazio. Será apontado o tempo do cronômetro: ${num(calc)} h (${fmtMs(tempoMs(d.tm))}). Finalizar assim?`)) { $('#ck-tempo').focus(); return; }
     const itens = [];
     pontos.forEach(p => p.verificacoes.forEach(v => itens.push({ seq: p.seq, li: p.li || '', ponto: p.desc, verificacao: rotulo(v),
       resultado: (d.itens[key(p, v)] || {}).resultado || '', abriuOs: !!d.os[p.seq], obs: d.coment[p.seq] || '' })));
