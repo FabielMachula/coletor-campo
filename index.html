@@ -59,19 +59,28 @@ button, input, select, textarea { font: inherit; }
 .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--nok); flex: none; }
 .dot.on { background: #4ade80; }
 
+/* Abas na lateral esquerda (ícone + nome embaixo; em tela larga, nome ao lado) */
 .tabs {
-  position: sticky; top: 56px; z-index: 9;
-  display: grid; grid-template-columns: repeat(4, 1fr); background: var(--navy-900);
+  position: fixed; top: 56px; left: 0; bottom: 0; z-index: 9; width: 78px;
+  display: flex; flex-direction: column; gap: 2px; padding: 8px 0; background: var(--navy-900); overflow-y: auto;
 }
 .tab {
-  background: none; border: 0; color: rgba(255,255,255,.65);
-  padding: 12px 2px; font-size: 13px; font-weight: 600; cursor: pointer;
-  border-bottom: 3px solid transparent;
+  background: none; border: 0; color: rgba(255,255,255,.65); cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 10px 4px; font-size: 11px; font-weight: 600; line-height: 1.15; text-align: center;
+  border-left: 3px solid transparent;
 }
-.tab.active { color: #fff; border-bottom-color: var(--accent); }
+.tab .ic { width: 24px; height: 24px; }
+.tab.active { color: #fff; border-left-color: var(--accent); background: rgba(255,255,255,.08); }
+.banner, main { margin-left: 78px; }
+@media (min-width: 900px) {
+  .tabs { width: 200px; }
+  .tab { flex-direction: row; gap: 10px; padding: 12px 16px; font-size: 14px; text-align: left; }
+  .banner, main { margin-left: 200px; }
+}
 .banner { background: #fff3d6; color: #6b4e00; font-size: 13px; padding: 8px 16px; text-align: center; }
 
-main { max-width: 760px; margin: 0 auto; padding: 14px 16px 40px; }
+main { max-width: 760px; margin-right: auto; padding: 14px 16px 40px; }
 .view { display: none; }
 .view.active { display: block; }
 
@@ -232,6 +241,20 @@ main { max-width: 760px; margin: 0 auto; padding: 14px 16px 40px; }
 .user-list button { text-align: left; }
 
 .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 60; background: var(--navy-900); color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 14px; max-width: calc(100% - 32px); }
+/* Início: quadrados de atalho */
+.ola { margin: 4px 0 14px; font-size: 18px; color: var(--navy-800); }
+.tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+@media (min-width: 600px) { .tiles { grid-template-columns: repeat(3, 1fr); gap: 14px; } }
+.tile {
+  aspect-ratio: 1; border: 0; border-radius: var(--radius); background: #fff; color: var(--navy-800); cursor: pointer;
+  box-shadow: 0 1px 3px rgba(10,34,64,.1); padding: 10px 8px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center;
+}
+.tile .ic { width: 34px; height: 34px; color: var(--navy-600); }
+.tile-t { font-weight: 700; font-size: 14px; line-height: 1.2; }
+.tile-s { font-size: 11px; line-height: 1.25; color: var(--muted, #5b6b80); min-height: 1em; }
+.tile:active { background: var(--navy-800); color: #fff; }
+.tile:active .ic, .tile:active .tile-s { color: #fff; }
 </style>
 
 </head>
@@ -254,18 +277,29 @@ main { max-width: 760px; margin: 0 auto; padding: 14px 16px 40px; }
   </header>
 
   <nav class="tabs">
-    <button class="tab active" data-view="programacao">Programação</button>
-    <button class="tab" data-view="rotas">Rotas</button>
-    <button class="tab" data-view="criar-os">Criar OS</button>
-    <button class="tab" data-view="indicadores">Indicadores</button>
+    <button class="tab active" data-view="inicio"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h5v-5.5h3V20h5V9.5"/></svg><span>Início</span></button>
+    <button class="tab" data-view="programacao"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="1.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4M7.5 13.5h3M13.5 13.5h3M7.5 17h3"/></svg><span>Minha programação</span></button>
+    <button class="tab" data-view="rotas"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="6" r="2.2"/><path d="M8.2 18H16a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h7.8"/></svg><span>Minhas rotas</span></button>
+    <button class="tab" data-view="criar-os"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3.5H6.5a1 1 0 0 0-1 1v15a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V8z"/><path d="M14 3.5V8h4.5M12 11v6M9 14h6"/></svg><span>Criar OS</span></button>
+    <button class="tab" data-view="indicadores"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M7 20v-6M12 20V8M17 20v-9"/></svg><span>Indicadores</span></button>
   </nav>
 
   <div id="offline-banner" class="banner hidden">Sem sinal — os registros ficam salvos no aparelho e serão enviados quando a conexão voltar. Não feche esta página.</div>
 
   <div id="update-banner" class="banner hidden" style="cursor:pointer;background:#e3f0ff;color:#0b5cad">Nova versão disponível. Toque aqui para atualizar.</div>
 <main>
+    <!-- 0. Início -->
+    <section id="view-inicio" class="view active">
+      <h2 class="ola" id="inicio-ola">Olá</h2>
+      <div class="tiles">
+        <button type="button" class="tile" data-ir="programacao"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="1.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4M7.5 13.5h3M13.5 13.5h3M7.5 17h3"/></svg><span class="tile-t">Minha programação</span><span class="tile-s" id="tile-prog"></span></button>
+        <button type="button" class="tile" data-ir="criar-os"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3.5H6.5a1 1 0 0 0-1 1v15a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V8z"/><path d="M14 3.5V8h4.5M12 11v6M9 14h6"/></svg><span class="tile-t">Criar OS</span><span class="tile-s" id="tile-os"></span></button>
+        <button type="button" class="tile" data-ir="rotas"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="6" r="2.2"/><path d="M8.2 18H16a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h7.8"/></svg><span class="tile-t">Minhas rotas</span><span class="tile-s" id="tile-rotas"></span></button>
+      </div>
+    </section>
+
     <!-- 1. Programação semanal -->
-    <section id="view-programacao" class="view active">
+    <section id="view-programacao" class="view">
       <div class="toolbar">
         <select id="filtro-dia"></select>
         <input id="busca-prog" type="search" placeholder="Buscar OS ou descrição">
@@ -818,6 +852,7 @@ function atualizarRede() {
 // ---------------- Eventos gerais ----------------
 function ligarEventos() {
   document.querySelectorAll('.tab').forEach(t => t.onclick = () => mostrarView(t.dataset.view));
+  document.querySelectorAll('.tile').forEach(t => t.onclick = () => mostrarView(t.dataset.ir));
   $('#modal-close').onclick = fecharModal;
   $('#modal').onclick = e => { if (e.target.id === 'modal') fecharModal(); };
   $('#sync-btn').onclick = async () => {
@@ -836,6 +871,7 @@ function mostrarView(v) {
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.view === v));
   document.querySelectorAll('.view').forEach(s => s.classList.toggle('active', s.id === 'view-' + v));
   if (v === 'indicadores') renderIndicadores();
+  if (v === 'inicio') renderInicio();
   window.scrollTo(0, 0);
 }
 
@@ -849,6 +885,23 @@ function renderTudo() {
   preencherFormOs();
   renderOsCriadas();
   renderIndicadores();
+  renderInicio();
+}
+
+// Início: saudação e um resumo em cada quadrado
+function renderInicio() {
+  const p = S.executante || {};
+  const nome = (p.apelido || p.nome || '').trim();
+  $('#inicio-ola').textContent = nome ? 'Olá, ' + nome : 'Olá';
+  const prog = programacao();
+  const abertas = prog.filter(o => !osFinalizada(o.diretriz)).length;
+  $('#tile-prog').textContent = !S.boot ? 'Sem dados no aparelho' : prog.length
+    ? `${abertas} de ${prog.length} OS em aberto` : 'Nenhuma OS nesta semana';
+  const rotas = prog.filter(o => o.rota), feitos = checklistsFeitos();
+  const faltam = rotas.filter(o => !feitos[o.diretriz]).length;
+  $('#tile-rotas').textContent = rotas.length ? `${faltam} de ${rotas.length} a fazer` : 'Nenhuma rota nesta semana';
+  const criadas = S.registros.filter(r => r.tipo === 'OS').length;
+  $('#tile-os').textContent = criadas ? `${criadas} criada${criadas > 1 ? 's' : ''} por mim` : 'Abrir pedido de manutenção';
 }
 
 // ---------------- Helpers de dados ----------------
