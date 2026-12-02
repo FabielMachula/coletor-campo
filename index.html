@@ -244,7 +244,7 @@ main { max-width: 760px; margin-right: auto; padding: 14px 16px 40px; }
 /* Início: quadrados de atalho */
 .ola { margin: 4px 0 14px; font-size: 18px; color: var(--navy-800); }
 .tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-@media (min-width: 600px) { .tiles { grid-template-columns: repeat(3, 1fr); gap: 14px; } }
+@media (min-width: 760px) { .tiles { grid-template-columns: repeat(4, 1fr); gap: 14px; } }
 .tile {
   aspect-ratio: 1; border: 0; border-radius: var(--radius); background: #fff; color: var(--navy-800); cursor: pointer;
   box-shadow: 0 1px 3px rgba(10,34,64,.1); padding: 10px 8px;
@@ -295,6 +295,7 @@ main { max-width: 760px; margin-right: auto; padding: 14px 16px 40px; }
         <button type="button" class="tile" data-ir="programacao"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="1.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4M7.5 13.5h3M13.5 13.5h3M7.5 17h3"/></svg><span class="tile-t">Minha programação</span><span class="tile-s" id="tile-prog"></span></button>
         <button type="button" class="tile" data-ir="criar-os"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3.5H6.5a1 1 0 0 0-1 1v15a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V8z"/><path d="M14 3.5V8h4.5M12 11v6M9 14h6"/></svg><span class="tile-t">Criar OS</span><span class="tile-s" id="tile-os"></span></button>
         <button type="button" class="tile" data-ir="rotas"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="6" r="2.2"/><path d="M8.2 18H16a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h7.8"/></svg><span class="tile-t">Minhas rotas</span><span class="tile-s" id="tile-rotas"></span></button>
+        <button type="button" class="tile" data-ir="indicadores"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M7 20v-6M12 20V8M17 20v-9"/></svg><span class="tile-t">Indicadores</span><span class="tile-s" id="tile-ind"></span></button>
       </div>
     </section>
 
@@ -704,7 +705,18 @@ function menuConta() {
   $('#btn-trocar-senha').onclick = () => telaTrocarSenha(null, true);
   $('#btn-sair').onclick = async () => {
     if (S.registros.some(r => !r.sincronizado)) return toast('Envie os registros pendentes antes de sair (precisa de sinal).');
-    if (Object.keys(S.timers).length) return toast('Finalize a OS em andamento antes de sair.');
+    // Cronômetros de OS que não estão mais na programação (semana trocada, OS de outra pessoa no aparelho) não travam a saída
+    const naProg = new Set(programacao().map(o => o.diretriz));
+    const orfaos = Object.keys(S.timers).filter(k => !naProg.has(k));
+    if (orfaos.length) { orfaos.forEach(k => delete S.timers[k]); await Store.set('timers', S.timers); }
+    const andando = Object.keys(S.timers);
+    if (andando.length && !menuConta._confirmaSair) {
+      menuConta._confirmaSair = true; setTimeout(() => { menuConta._confirmaSair = false; }, 6000);
+      $('#btn-sair').textContent = 'Sair mesmo assim (descarta o cronômetro)';
+      return toast(`Cronômetro em andamento na OS ${andando.join(', ')}. Toque de novo para sair mesmo assim.`);
+    }
+    menuConta._confirmaSair = false;
+    if (andando.length) { S.timers = {}; await Store.set('timers', S.timers); }
     S.auth = null; S.executante = null; S.boot = null;
     await Store.set('auth', null); await Store.set('pessoa', null);
     renderTudo();
@@ -902,6 +914,9 @@ function renderInicio() {
   $('#tile-rotas').textContent = rotas.length ? `${faltam} de ${rotas.length} a fazer` : 'Nenhuma rota nesta semana';
   const criadas = S.registros.filter(r => r.tipo === 'OS').length;
   $('#tile-os').textContent = criadas ? `${criadas} criada${criadas > 1 ? 's' : ''} por mim` : 'Abrir pedido de manutenção';
+  const ap = apontamentos(); let tProg = 0, tFeitas = 0;
+  prog.forEach(o => o.tarefas.forEach(t => { tProg++; const a = ap[chaveTarefa(o.diretriz, t.tarefa)]; if (a && a.finalizada) tFeitas++; }));
+  $('#tile-ind').textContent = tProg ? `${Math.round(tFeitas / tProg * 100)}% das tarefas feitas` : 'Resumo da semana';
 }
 
 // ---------------- Helpers de dados ----------------
