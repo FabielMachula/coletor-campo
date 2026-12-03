@@ -170,6 +170,47 @@ main { max-width: 760px; margin-right: auto; padding: 14px 16px 40px; }
 .check-head { background: var(--navy-800); color: #fff; border-radius: var(--radius); padding: 14px; margin-bottom: 12px; }
 .check-head .row { justify-content: space-between; }
 .check-head .os-num { color: #9cc0f5; }
+.ck-campo { display: block; width: 100%; box-sizing: border-box; margin-top: 8px; padding: 8px; border: 0; border-radius: 8px; font: inherit; }
+/* Etapas da máquina (rota com 2+ etapas): atalhos no topo e um cartão no início de cada etapa com os parâmetros */
+.ck-etapas-nav { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 10px; font-size: 12px; color: #c7d6ee; }
+.ck-etapas-nav > span { flex-basis: 100%; }
+.ck-etapa { background: #fff4e5; border: 1px solid #f0c27a; border-left: 5px solid #e08a00; border-radius: var(--radius);
+  padding: 10px 12px 12px; margin: 22px 0 12px; scroll-margin-top: 12px; }
+.ck-etapa.feito { border-left-color: var(--ok); }
+.ck-etapa-tit { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.ck-etapa-tit span { font-size: 12px; font-weight: 700; color: #8a5a00; }
+.ck-etapa-tit b { order: 3; flex-basis: 100%; font-size: 17px; color: var(--navy-800); line-height: 1.25; }
+.ck-etapa-tit .ck-etapa-prog { margin-left: auto; }
+#checklist { padding-bottom: 56px; }   /* espaço para o botão flutuante não tapar o fim */
+/* Anotação de ponto fora da rota: botão flutuante, painel e lista no fim do checklist */
+.ck-anotar { position: fixed; right: 12px; bottom: 14px; z-index: 20; display: flex; align-items: center; gap: 5px;
+  padding: 7px 11px; border: 0; border-radius: 999px; background: #e08a00; color: #fff; font: inherit; font-weight: 700; font-size: 12px;
+  box-shadow: 0 3px 10px rgba(10,34,64,.3); cursor: pointer; opacity: .95; }
+.ck-anotar svg { width: 16px; height: 16px; }
+/* Fotos do ponto: miniaturas (toque para excluir) + botão Foto */
+.ck-fotos { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; }
+.ck-foto { width: 56px; height: 56px; padding: 0; border: 1px solid #b9c6d8; border-radius: 8px; overflow: hidden; background: #e8eef7; cursor: pointer; }
+.ck-foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ck-foto.perdida { border-color: var(--nok); }
+.ck-foto-add svg { width: 16px; height: 16px; }
+.ck-anot-painel { position: fixed; right: 10px; bottom: 10px; z-index: 21; width: min(440px, calc(100vw - 104px)); max-height: calc(100vh - 80px);
+  overflow-y: auto; box-sizing: border-box; background: #fff; border: 1px solid #f0c27a; border-top: 5px solid #e08a00; border-radius: var(--radius);
+  padding: 12px; box-shadow: 0 8px 28px rgba(10,34,64,.35); }
+.ck-anot-tit { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; color: var(--navy-800); font-size: 16px; }
+.ck-anot-painel label { display: block; margin-top: 10px; font-size: 12px; font-weight: 700; color: var(--text); }
+.ck-anot-painel input, .ck-anot-painel textarea { display: block; width: 100%; box-sizing: border-box; margin-top: 4px; padding: 10px;
+  border: 1px solid #b9c6d8; border-radius: 8px; font: inherit; font-size: 15px; font-weight: 500; }
+.ck-anot-painel .btn.block { margin-top: 12px; }
+.ck-extras { background: #fff4e5; border: 1px solid #f0c27a; border-left: 5px solid #e08a00; border-radius: var(--radius); padding: 12px; margin-bottom: 16px; }
+.ck-extras-tit { display: flex; align-items: center; gap: 8px; font-weight: 800; color: var(--navy-800); }
+.ck-extras-tit svg { width: 18px; height: 18px; }
+.ck-extra { background: #fff; border: 1px solid #ecd3a8; border-radius: 8px; padding: 8px 10px; margin-top: 8px; }
+.ck-extra .q { font-weight: 800; font-size: 14px; color: var(--navy-800); }
+.ck-extra-nota { margin: 4px 0; white-space: pre-wrap; }
+.ck-extra .row { display: flex; align-items: center; gap: 6px; }
+.ck-extra .row .hint { margin-right: auto; }
+.ck-campo-l { display: block; margin-top: 10px; font-size: 12px; font-weight: 700; color: var(--text); }
+.ck-etapa .ck-campo { margin-top: 4px; border: 1px solid #e3c79a; background: #fff; font-size: 15px; }
 .check-item { background: #fff; border-radius: var(--radius); padding: 0 12px 12px; margin-bottom: 16px; overflow: hidden;
   border: 1px solid #cdd8e6; border-left: 5px solid var(--navy-600); box-shadow: 0 2px 6px rgba(10,34,64,.12); }
 .check-item.feito { border-left-color: var(--ok); }
@@ -618,7 +659,8 @@ const ICONES = {
   nota: '<path d="M14 3.5H6.5a1 1 0 0 0-1 1v15a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V8z"/><path d="M14 3.5V8h4.5M9 12.5h6M9 16h6"/>',
   voltar: '<path d="M19 12H5.5M11 6l-6 6 6 6"/>',
   mais: '<path d="M12 5.5v13M5.5 12h13"/>',
-  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>'
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>',
+  camera: '<path d="M4 8h3l1.5-2.5h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/>'
 };
 const ic = n => '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ICONES[n] + '</svg>';
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -855,7 +897,8 @@ async function sincronizar() {
 // continua de onde parou. Só depois de confirmado no Drive o arquivo é apagado do aparelho.
 const PEDACO_MIDIA = 4 * 1048576;
 const midiaPend = m => !m.enviado && !m.perdido;
-const osComMidiaPendente = () => S.registros.filter(r => r.tipo === 'OS' && r.sincronizado && (r.midias || []).some(midiaPend)
+// Fotos/vídeos da Nova OS e fotos dos pontos do checklist (pasta própria por checklist)
+const osComMidiaPendente = () => S.registros.filter(r => (r.tipo === 'OS' || r.tipo === 'CHECKLIST') && r.sincronizado && (r.midias || []).some(midiaPend)
   && (!S.executante || !r.matricula || String(r.matricula) === String(S.executante.matricula)));
 const paraBase64 = blob => new Promise((res, rej) => {
   const fr = new FileReader();
@@ -881,7 +924,7 @@ async function enviarMidias() {
           const mime = blob.type || m.mime || (m.tipo === 'video' ? 'video/mp4' : 'image/jpeg');
           let offset = m.offset || 0, reinicios = 0;
           for (;;) {
-            const res = await Api.call('enviarMidia', { regId: r.id, midiaId: m.id, tipo: m.tipo, mime, tamanho: blob.size,
+            const res = await Api.call('enviarMidia', { regId: r.id, origem: r.tipo, seq: m.seq || '', li: m.li || '', midiaId: m.id, tipo: m.tipo, mime, tamanho: blob.size,
               ordem: i + 1, offset, dados: await paraBase64(blob.slice(offset, offset + PEDACO_MIDIA)) });
             if (res && res.concluido) { m.enviado = true; delete m.offset; if (res.pasta) r.pastaMidias = res.pasta; break; }
             if (res && res.reiniciar) { if (++reinicios > 2) throw new Error('Envio reiniciado muitas vezes'); offset = 0; }
@@ -1285,11 +1328,19 @@ const LEGADO_RESULT = { NR: 'Não realizado', PI: 'Ponto inexistente' };   // c�
 
 function iniciarChecklist(dir) {
   const o = acharOs(dir);
-  const pontos = pontosDaRota(o);
   const ck = o.checklist || {};
+  // Etapas da máquina (coluna "Etapa" da aba Checklists): com 2 ou mais etapas, os pontos ficam agrupados
+  // por etapa e os campos do cabeçalho (velocidade, ordem de produção...) são pedidos em cada uma.
+  const etapas = [...new Set(pontosDaRota(o).map(p => p.etapa || ''))];
+  const porEtapa = etapas.length > 1 && etapas.some(Boolean);
+  const nomeEtapa = e => e || 'OUTROS PONTOS';
+  const pontos = porEtapa ? etapas.flatMap(e => pontosDaRota(o).filter(p => (p.etapa || '') === e)) : pontosDaRota(o);
+  const campoKey = (e, c) => porEtapa ? nomeEtapa(e) + '|' + c : c;
+  const inputsCampos = e => (ck.campos || []).map(c => { const k = campoKey(e, c), inp = `<input class="ck-campo" data-campo="${esc(k)}" placeholder="${esc(porEtapa ? 'Preencher' : c)}" value="${esc(d.campos[k] || '')}">`;
+    return porEtapa ? `<label class="ck-campo-l">${esc(c)}${inp}</label>` : inp; }).join('');
   S.checkAtual = dir;
   if (!S.checkDraft[dir]) S.checkDraft[dir] = { inicio: new Date().toISOString(), itens: {} };
-  const d = S.checkDraft[dir]; d.coment = d.coment || {}; d.os = d.os || {}; d.campos = d.campos || {};
+  const d = S.checkDraft[dir]; d.coment = d.coment || {}; d.os = d.os || {}; d.campos = d.campos || {}; d.extras = d.extras || []; d.fotos = d.fotos || {};
   // Cronômetro do checklist (mesmo formato do cronômetro da OS); rascunhos antigos contam desde o início
   if (!d.tm) d.tm = { inicio: d.inicio, acumulado: 0, rodando: d.inicio };
   Object.values(d.itens).forEach(it => { if (LEGADO_RESULT[it.resultado]) it.resultado = LEGADO_RESULT[it.resultado]; });
@@ -1298,6 +1349,11 @@ function iniciarChecklist(dir) {
   const rotulo = v => medida(v) ? v.slice(1) : v;
   const total = pontos.reduce((n, p) => n + p.verificacoes.length, 0);
   const salvarDraft = () => Store.set('checkDraft', S.checkDraft);
+  const redesenhar = () => { const y = window.scrollY; iniciarChecklist(dir); window.scrollTo(0, y); };
+  // Fotos do ponto: ficam no aparelho ('midia:<id>') e vão para a pasta do checklist no Drive depois do envio
+  const blocoFotos = k => `<div class="ck-fotos" data-fk="${esc(k)}">${(d.fotos[k] || []).map(id =>
+    `<button type="button" class="ck-foto" data-foto="${esc(id)}" aria-label="Foto (toque para excluir)"><img alt=""></button>`).join('')}
+    <button type="button" class="btn light small ck-foto-add">${ic('camera')}Foto${(d.fotos[k] || []).length ? ` (${d.fotos[k].length})` : ''}</button></div>`;
   $('#lista-rotas').classList.add('hidden');
   const el = $('#checklist'); el.classList.remove('hidden');
   el.innerHTML = `
@@ -1310,10 +1366,15 @@ function iniciarChecklist(dir) {
       <div style="font-weight:700">${esc(ck.nome || o.descricao)}</div>
       <div class="hint" style="color:#c7d6ee">${ck.area ? esc(ck.area) + ' · ' : ''}${esc(S.executante.apelido)} (${esc(S.executante.matricula)}) · início ${new Date(d.inicio).toLocaleString('pt-BR')}${ck.previsto ? ' · previsto ' + num(ck.previsto) + ' h' : ''}</div>
       <div class="ck-timer" id="ck-timer"></div>
-      ${(ck.campos || []).map(c => `<input class="ck-campo" data-campo="${esc(c)}" placeholder="${esc(c)}" value="${esc(d.campos[c] || '')}" style="width:100%;margin-top:8px;padding:8px;border:0;border-radius:8px">`).join('')}
+      ${porEtapa ? `<div class="ck-etapas-nav"><span>${etapas.length} etapas${(ck.campos || []).length ? ' · os parâmetros são pedidos em cada etapa' : ''}:</span>${etapas.map((e, i) =>
+        `<button class="btn light small" data-ir-etapa="${i}">${i + 1}. ${esc(nomeEtapa(e))}</button>`).join('')}</div>` : inputsCampos('')}
       <div class="row" style="margin-top:8px;justify-content:space-between"><span class="tag" id="ck-prog"></span><button class="btn light small" id="ck-todos-ok">Pendentes = OK</button></div>
     </div>
-    ${pontos.map(p => `<div class="check-item" data-seq="${esc(p.seq)}">
+    ${pontos.map((p, i) => `${porEtapa && (i === 0 || (pontos[i - 1].etapa || '') !== (p.etapa || '')) ? (() => { const n = etapas.indexOf(p.etapa || ''); return `
+      <div class="ck-etapa" id="ck-etapa-${n}" data-etapa="${esc(p.etapa || '')}">
+        <div class="ck-etapa-tit"><span>Etapa ${n + 1} de ${etapas.length}</span><b>${esc(nomeEtapa(p.etapa))}</b><span class="ck-etapa-prog"></span></div>
+        ${inputsCampos(p.etapa)}
+      </div>`; })() : ''}<div class="check-item" data-seq="${esc(p.seq)}">
         <div class="ck-head">
           <span class="ck-num">${esc(p.seq)}</span>
           <div class="ck-tit">${p.li ? `<div class="ck-li">${esc(p.li)}</div>` : ''}<div class="q">${esc(p.desc)}</div></div>
@@ -1327,15 +1388,43 @@ function iniciarChecklist(dir) {
             `<button data-v="${r}" class="${it.resultado === r ? 'sel' : ''}">${r === 'NOK' ? 'Não OK' : 'OK'}</button>`).join('')}<select class="seg-mais${OUTROS_RESULT.includes(it.resultado) ? ' sel' : ''}">
               <option value="">Outros</option>${OUTROS_RESULT.map(r => `<option${it.resultado === r ? ' selected' : ''}>${esc(r)}</option>`).join('')}</select></div>`}`; }).join('')}
         <label class="ck-obs">Observações<textarea class="obs" rows="2" placeholder="Anote o que viu neste ponto (opcional)">${esc(d.coment[p.seq] || '')}</textarea></label>
+        ${blocoFotos(p.seq)}
       </div>`).join('')}
+    <div class="ck-extras${d.extras.length ? '' : ' hidden'}" id="ck-extras">
+      <div class="ck-extras-tit">${ic('nota')}Anotações fora da rota (${d.extras.length})</div>
+      ${d.extras.map(x => `<div class="ck-extra" data-k="${esc(x.k)}">
+        <div class="ck-li">${esc(x.id)}</div>${x.desc ? `<div class="q">${esc(x.desc)}</div>` : ''}
+        <div class="ck-extra-nota">${esc(x.nota)}</div>
+        ${blocoFotos(x.k)}
+        <div class="row"><span class="hint">${new Date(x.quando).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</span>
+          <button class="btn link small ck-extra-os">${d.os[x.k] ? ic('check') + 'OS aberta' : ic('mais') + 'Abrir OS'}</button>
+          <button class="btn link small ck-extra-del">Excluir</button></div>
+      </div>`).join('')}
+    </div>
     <div class="ck-tempo">
       <label for="ck-tempo">Apontamento do tempo total da rota de inspeção (h)</label>
       <input id="ck-tempo" type="number" step="0.25" min="0" inputmode="decimal" placeholder="Ex.: 1,5">
       <div class="ck-tempo-aviso" id="ck-tempo-aviso">Sem preenchimento, ao finalizar será apontado o tempo do cronômetro (sem as pausas).</div>
       <button class="btn primary block" id="ck-finalizar">Finalizar checklist</button>
     </div>
-    <p class="hint center">As respostas ficam salvas mesmo sem sinal.</p>`;
+    <p class="hint center">As respostas ficam salvas mesmo sem sinal.</p>
+    <input type="file" accept="image/*" capture="environment" id="ck-in-foto" hidden>
+    <button class="ck-anotar" id="ck-anotar" type="button" aria-label="Anotar ponto fora da rota">${ic('nota')}<span>Anotar</span></button>
+    <div class="ck-anot-painel hidden" id="ck-anot-painel">
+      <div class="ck-anot-tit"><b>Ponto fora da rota</b><button class="btn light small" id="ck-anot-fechar" type="button">Fechar</button></div>
+      <label>ID do equipamento<input id="ck-anot-id" placeholder="Código ou nome do equipamento" autocomplete="off" spellcheck="false"></label>
+      <div id="ck-anot-sug" class="sugestoes hidden"></div>
+      <small id="ck-anot-desc" class="hint"></small>
+      <label>Anotação<textarea id="ck-anot-nota" rows="2" placeholder="O que você viu neste equipamento"></textarea></label>
+      <button class="btn primary block" id="ck-anot-salvar" type="button">Salvar anotação</button>
+    </div>`;
 
+  // Cabeçalho gravado no Retorno Checklist. Com etapas: "CALANDRA - VELOCIDADE: 500; ORDEM: 123 | REBOBINADEIRA - ..."
+  const textoCabecalho = () => {
+    const linha = e => (ck.campos || []).map(c => [c, d.campos[campoKey(e, c)]]).filter(x => x[1]).map(x => x[0] + ': ' + x[1]).join('; ');
+    if (!porEtapa) return Object.keys(d.campos).filter(c => d.campos[c] && !c.includes('|')).map(c => c + ': ' + d.campos[c]).join('; ');
+    return etapas.map(e => [nomeEtapa(e), linha(e)]).filter(x => x[1]).map(x => x[0] + ' - ' + x[1]).join(' | ');
+  };
   const respondidos = () => pontos.reduce((n, p) => n + p.verificacoes.filter(v => (d.itens[key(p, v)] || {}).resultado).length, 0);
   const atualizarProg = () => {
     $('#ck-prog').textContent = `${respondidos()}/${total} respondidos`;
@@ -1346,6 +1435,13 @@ function iniciarChecklist(dir) {
       const nok = res.includes('NOK'), feito = res.length === p.verificacoes.length;
       box.classList.toggle('feito', feito && !nok); box.classList.toggle('nok', nok);
       box.querySelector('.ck-st').textContent = nok ? 'Não OK' : feito ? 'Feito' : `${res.length}/${p.verificacoes.length}`;
+    });
+    el.querySelectorAll('.ck-etapa').forEach(box => {
+      const ps = pontos.filter(p => (p.etapa || '') === box.dataset.etapa);
+      const tot = ps.reduce((n, p) => n + p.verificacoes.length, 0);
+      const resp = ps.reduce((n, p) => n + p.verificacoes.filter(v => (d.itens[key(p, v)] || {}).resultado).length, 0);
+      box.querySelector('.ck-etapa-prog').textContent = `${ps.length} ${ps.length === 1 ? 'ponto' : 'pontos'} · ${resp}/${tot}`;
+      box.classList.toggle('feito', tot > 0 && resp === tot);
     });
   };
   const desenharTimer = () => {
@@ -1362,6 +1458,7 @@ function iniciarChecklist(dir) {
   };
   desenharTimer();
   el.querySelectorAll('.ck-campo').forEach(i => i.oninput = () => { d.campos[i.dataset.campo] = i.value; salvarDraft(); });
+  el.querySelectorAll('[data-ir-etapa]').forEach(b => b.onclick = () => $('#ck-etapa-' + b.dataset.irEtapa).scrollIntoView({ behavior: 'smooth', block: 'start' }));
   el.querySelectorAll('.check-item').forEach(box => {
     const p = pontos.find(x => String(x.seq) === box.dataset.seq);
     box.querySelectorAll('.seg').forEach(seg => {
@@ -1394,6 +1491,60 @@ function iniciarChecklist(dir) {
         texto: `${p.desc}${falhas ? ' - ' + falhas : ''}${d.coment[p.seq] ? ': ' + d.coment[p.seq] : ''}` });
     };
   });
+  // Anotação de ponto fora da rota: botão flutuante abre o painel (ID do equipamento + anotação)
+  const painel = $('#ck-anot-painel'), anotId = $('#ck-anot-id');
+  const descAnot = () => {
+    const cod = anotId.value.trim(), o = indiceAtivos().porCod.get(cod), cam = o ? caminhoAtivo(cod) : '';
+    $('#ck-anot-desc').textContent = o ? (o[0] || '') + (cam ? ' · em ' + cam : '') : (cod ? 'Equipamento não encontrado na lista (vai como digitado)' : '');
+  };
+  const abrirPainel = abrir => { painel.classList.toggle('hidden', !abrir); $('#ck-anotar').classList.toggle('hidden', abrir); if (abrir) anotId.focus(); };
+  $('#ck-anotar').onclick = () => abrirPainel(true);
+  $('#ck-anot-fechar').onclick = () => abrirPainel(false);
+  anotId.oninput = () => { descAnot(); mostrarSugestoes($('#ck-anot-sug'), anotId.value.trim()); };
+  $('#ck-anot-sug').onclick = e => {
+    const b = e.target.closest('button[data-cod]'); if (!b) return;
+    anotId.value = b.dataset.cod; $('#ck-anot-sug').classList.add('hidden'); descAnot(); $('#ck-anot-nota').focus();
+  };
+  $('#ck-anot-salvar').onclick = () => {
+    const id = anotId.value.trim(), nota = $('#ck-anot-nota').value.trim();
+    if (!id) { toast('Informe o ID do equipamento'); anotId.focus(); return; }
+    if (!nota) { toast('Escreva a anotação'); $('#ck-anot-nota').focus(); return; }
+    const o = indiceAtivos().porCod.get(id);
+    d.extras.push({ k: 'FR' + Date.now(), id, desc: o ? o[0] || '' : '', nota, quando: new Date().toISOString() });
+    salvarDraft(); toast('Anotação salva'); redesenhar();
+  };
+  el.querySelectorAll('.ck-extra').forEach(box => {
+    const x = d.extras.find(e => e.k === box.dataset.k);
+    box.querySelector('.ck-extra-os').onclick = () => abrirCriarOs({ diretriz: o.diretriz, objeto: x.id, ponto: x.k, voltar: dir, texto: x.nota });
+    box.querySelector('.ck-extra-del').onclick = () => {
+      if (!confirm(`Excluir a anotação de ${x.id}?`)) return;
+      (d.fotos[x.k] || []).forEach(id => Store.del('midia:' + id)); delete d.fotos[x.k];
+      d.extras = d.extras.filter(e => e !== x); salvarDraft(); redesenhar();
+    };
+  });
+  let fotoAlvo = null;
+  el.querySelectorAll('.ck-fotos').forEach(box => {
+    const k = box.dataset.fk;
+    box.querySelector('.ck-foto-add').onclick = () => { fotoAlvo = k; $('#ck-in-foto').click(); };
+    box.querySelectorAll('.ck-foto').forEach(async b => {
+      const m = await Store.get('midia:' + b.dataset.foto);
+      if (m && m.blob) b.querySelector('img').src = URL.createObjectURL(m.blob); else b.classList.add('perdida');
+      b.onclick = async () => {
+        if (!confirm('Excluir esta foto?')) return;
+        d.fotos[k] = (d.fotos[k] || []).filter(id => id !== b.dataset.foto);
+        if (!d.fotos[k].length) delete d.fotos[k];
+        await Store.del('midia:' + b.dataset.foto); salvarDraft(); redesenhar();
+      };
+    });
+  });
+  $('#ck-in-foto').onchange = async e => {
+    const f = e.target.files[0]; e.target.value = '';
+    if (!f || !fotoAlvo) return;
+    const blob = await reduzirFoto(f), id = 'M' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    await Store.set('midia:' + id, { tipo: 'foto', mime: blob.type || 'image/jpeg', blob, criadoEm: new Date().toISOString() });
+    (d.fotos[fotoAlvo] = d.fotos[fotoAlvo] || []).push(id);
+    salvarDraft(); toast('Foto salva no aparelho'); redesenhar();
+  };
   $('#ck-voltar').onclick = fecharChecklist;
   $('#ck-criar-os').onclick = () => abrirCriarOs({ diretriz: o.diretriz, objeto: o.objeto, voltar: dir });
   $('#ck-todos-ok').onclick = () => {
@@ -1409,11 +1560,16 @@ function iniciarChecklist(dir) {
     const tempo = parseFloat($('#ck-tempo').value);
     if (isNaN(tempo) && !confirm(`O apontamento do tempo total está vazio. Será apontado o tempo do cronômetro: ${num(calc)} h (${fmtMs(tempoMs(d.tm))}). Finalizar assim?`)) { $('#ck-tempo').focus(); return; }
     const itens = [];
-    pontos.forEach(p => p.verificacoes.forEach(v => itens.push({ seq: p.seq, li: p.li || '', ponto: p.desc, verificacao: rotulo(v),
-      resultado: (d.itens[key(p, v)] || {}).resultado || '', abriuOs: !!d.os[p.seq], obs: d.coment[p.seq] || '' })));
+    const midias = [], nFotos = k => (d.fotos[k] || []).length;
+    const fotosDe = (k, seq, li) => (d.fotos[k] || []).forEach(id => midias.push({ id, tipo: 'foto', mime: 'image/jpeg', seq, li }));
+    pontos.forEach(p => { fotosDe(p.seq, p.seq, p.li || ''); p.verificacoes.forEach(v => itens.push({ seq: p.seq, li: p.li || '', ponto: p.desc, etapa: p.etapa || '', verificacao: rotulo(v),
+      resultado: (d.itens[key(p, v)] || {}).resultado || '', abriuOs: !!d.os[p.seq], obs: d.coment[p.seq] || '', fotos: nFotos(p.seq) })); });
+    // Anotações de pontos fora da rota: vão como ocorrência "Fora da rota" (o servidor grava a linha com a anotação)
+    d.extras.forEach((x, i) => { fotosDe(x.k, 'FR' + (i + 1), x.id); itens.push({ seq: 'FR' + (i + 1), li: x.id, ponto: x.desc || 'PONTO FORA DA ROTA', etapa: '',
+      verificacao: 'ANOTAÇÃO FORA DA ROTA', resultado: 'Fora da rota', abriuOs: !!d.os[x.k], obs: x.nota, fotos: nFotos(x.k) }); });
     await salvarRegistro({ tipo: 'CHECKLIST', diretriz: o.diretriz, checklist: ck.nome || o.descricao,
       inicio: d.inicio, fim: fim.toISOString(), realizadoH: isNaN(tempo) ? calc : tempo, itens,
-      cabecalho: Object.keys(d.campos).filter(c => d.campos[c]).map(c => c + ': ' + d.campos[c]).join('; ') });
+      cabecalho: textoCabecalho(), midias, qtdFotos: midias.length });
     delete S.checkDraft[dir]; salvarDraft();
     toast('Checklist salvo');
     fecharChecklist();
@@ -1512,8 +1668,8 @@ function buscarAtivos(q) {
   return achados.map(x => x[2]);
 }
 
-function mostrarSugestoes() {
-  const box = $('#os-sugestoes'), q = $('#os-objeto').value.trim();
+// Lista de sugestões da busca de ativos (Nova OS e anotação fora da rota do checklist)
+function mostrarSugestoes(box = $('#os-sugestoes'), q = $('#os-objeto').value.trim()) {
   const { porCod } = indiceAtivos();
   if (q.length < 2 || porCod.has(q)) { box.classList.add('hidden'); return; }
   const res = buscarAtivos(q), MAX = 30;
