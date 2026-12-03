@@ -93,7 +93,17 @@ main { max-width: 760px; margin-right: auto; padding: 14px 16px 40px; }
 .card, .os-card { background: var(--card); border-radius: var(--radius); box-shadow: 0 1px 3px rgba(10,34,64,.08); padding: 14px; }
 .card-title { margin: 0 0 12px; font-size: 15px; }
 .os-card { border-left: 4px solid var(--navy-600); cursor: pointer; }
+.os-card.plano { border-left-color: #6a4fc4; }
+.os-card.rotina { border-left-color: #e07a2e; }
 .os-card.done { border-left-color: var(--ok); }
+.tag.plano { background: #ece8fb; color: #4b2fa6; }
+.tag.rotina { background: #fdeee2; color: #9a4a0c; }
+.tag.rota { background: #dcf3ec; color: #0b6b52; }
+.btn.ck-rota { background: #0f8a68; color: #fff; margin-top: 10px; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.btn.ck-rota:hover { background: #0b6b52; }
+.btn.ck-rota.grande { padding: 15px 16px; font-size: 16px; margin-top: 12px; box-shadow: 0 2px 6px rgba(15,138,104,.35); }
+.ck-rota-ok { margin-top: 8px; font-size: 12px; font-weight: 600; color: var(--ok); display: flex; align-items: center; gap: 4px; }
+.ck-rota-ok .ic { width: 1em; height: 1em; }
 .os-num { font-size: 12px; font-weight: 700; color: var(--navy-600); letter-spacing: .3px; }
 .os-desc { font-weight: 600; margin: 2px 0 6px; }
 .meta { display: flex; flex-wrap: wrap; gap: 6px; font-size: 12px; color: var(--muted); align-items: center; }
@@ -931,6 +941,7 @@ function mostrarView(v) {
   document.querySelectorAll('.view').forEach(s => s.classList.toggle('active', s.id === 'view-' + v));
   if (v === 'indicadores') renderIndicadores();
   if (v === 'inicio') renderInicio();
+  if (v === 'programacao' && S.boot) renderProgramacao(); // atualiza "Abrir/Continuar checklist da rota"
   window.scrollTo(0, 0);
 }
 
@@ -1017,26 +1028,41 @@ function renderProgramacao() {
   }).map(o => Object.assign({}, o, { ordem: ordemOs(o), semDia: !o.tarefas.some(t => t.dia) }))
     .sort((a, b) => a.ordem - b.ordem || String(a.diretriz).localeCompare(String(b.diretriz), 'pt', { numeric: true }));
   if (!lista.length) { el.innerHTML = '<div class="empty">Nenhuma OS para este filtro.</div>'; return; }
+  const ckFeitos = checklistsFeitos();
   el.innerHTML = lista.map(o => {
     const feitas = o.tarefas.filter(t => (ap[chaveTarefa(o.diretriz, t.tarefa)] || {}).finalizada).length;
     const fin = osFinalizada(o.diretriz);
     const horas = o.tarefas.reduce((s, t) => s + t.horas, 0);
     const dias = [...new Set(o.tarefas.map(t => t.dia).filter(Boolean))].map(d => d.slice(0, 3)).join(', ');
-    return `<div class="os-card ${fin || feitas === o.tarefas.length ? 'done' : ''}" data-dir="${esc(o.diretriz)}">
+    const tp = tipoOs(o);
+    return `<div class="os-card ${tp.cls} ${fin || feitas === o.tarefas.length ? 'done' : ''}" data-dir="${esc(o.diretriz)}">
       <div class="os-num">OS ${esc(o.diretriz)}</div>
       <div class="os-desc">${esc(o.descricao)}</div>
       <div class="meta">
+        <span class="tag ${tp.cls}">${tp.nome}</span>
+        ${o.rota ? '<span class="tag rota">Rota de inspeção</span>' : ''}
         ${fin ? '<span class="tag ok">' + ic('check') + 'OS finalizada</span>' : ''}
         <span class="tag ${feitas === o.tarefas.length ? 'ok' : ''}">${feitas}/${o.tarefas.length} tarefas</span>
         <span>${num(horas)} h</span>${dias ? `<span>· ${esc(dias)}</span>` : ''}
-        ${o.rota ? '<span class="tag">Rota</span>' : ''}
         ${o.semDia ? '<span class="tag pend">Sem data</span>' : ''}
         ${S.timers[o.diretriz] ? tagTimer(o.diretriz) : ''}
         ${o.objetoDesc ? `<span>· ${esc(o.objetoDesc)}</span>` : ''}
-      </div></div>`;
+      </div>
+      ${o.rota && !fin ? btnChecklistRota(o, ckFeitos) : ''}</div>`;
   }).join('');
   el.querySelectorAll('.os-card').forEach(c => c.onclick = () => abrirTarefas(c.dataset.dir));
+  el.querySelectorAll('.btn-ck-rota').forEach(b => b.onclick = ev => { ev.stopPropagation(); abrirChecklistRota(b.dataset.dir); });
 }
+
+// Plano = OS com número na coluna O (PLANOS) da Programação; Rotina = sem plano.
+const tipoOs = o => o.plano ? { nome: 'Plano', cls: 'plano' } : { nome: 'Rotina', cls: 'rotina' };
+
+// Botão em destaque para abrir o checklist de uma OS de rota de inspeção (cartão e tela da OS).
+function btnChecklistRota(o, feitos, grande) {
+  if ((feitos || checklistsFeitos())[o.diretriz]) return `<div class="ck-rota-ok">${ic('check')}Checklist da rota registrado</div>`;
+  return `<button class="btn ck-rota block btn-ck-rota ${grande ? 'grande' : ''}" data-dir="${esc(o.diretriz)}">${ic('check')}${S.checkDraft[o.diretriz] ? 'Continuar' : 'Abrir'} checklist da rota</button>`;
+}
+function abrirChecklistRota(dir) { fecharModal(); mostrarView('rotas'); iniciarChecklist(dir); }
 
 function abrirTarefas(dir) {
   const o = acharOs(dir); const ap = apontamentos();
@@ -1054,8 +1080,10 @@ function abrirTarefas(dir) {
 
   abrirModal(`<div class="os-num" style="margin-right:34px">OS ${esc(o.diretriz)}</div>
     <h2 style="margin:2px 0 4px">${esc(o.descricao)}</h2>
-    <div class="meta">${o.objeto ? `<span class="tag">${esc(o.objeto)}</span> ${esc(o.objetoDesc)}` : ''}
+    <div class="meta"><span class="tag ${tipoOs(o).cls}">${tipoOs(o).nome}</span>${o.rota ? '<span class="tag rota">Rota de inspeção</span>' : ''}
+      ${o.objeto ? `<span class="tag">${esc(o.objeto)}</span> ${esc(o.objetoDesc)}` : ''}
       ${o.prioridade ? `<span>· Prioridade ${esc(o.prioridade)}</span>` : ''}${o.tipo ? `<span>· ${esc(o.tipo)}</span>` : ''}</div>
+    ${o.rota && !fin ? btnChecklistRota(o, null, true) + '<div class="hint" style="text-align:center;margin:4px 0 10px">Preencha o checklist e depois finalize a tarefa aqui</div>' : ''}
 
     ${fin ? `<div class="os-fin">${ic('check')}OS finalizada em ${hora(fin.criadoEm)}${fin.sincronizado ? ' · enviada' : ' · aguardando sinal'}</div>`
       : `<button class="btn stop block btn-fin-os ${abertas ? 'bloq' : ''}" id="btn-finalizar-os">${ic('stop')}Finalizar OS</button>
@@ -1096,8 +1124,8 @@ function abrirTarefas(dir) {
           : `<input class="obs" placeholder="Observação (opcional)">
             <button class="btn go block btn-fin-tar" data-acao="finalizar">${ic('check')}Finalizar tarefa</button>`}
       </div>`;
-    }).join('')}
-    ${o.rota ? `<button class="btn primary block" style="margin-top:14px" onclick="fecharModal();mostrarView('rotas');iniciarChecklist('${esc(o.diretriz)}')">Abrir checklist da rota</button>` : ''}`);
+    }).join('')}`);
+  document.querySelectorAll('#modal-body .btn-ck-rota').forEach(b => b.onclick = () => abrirChecklistRota(b.dataset.dir));
 
   const reabrir = msg => { toast(msg); abrirTarefas(dir); renderProgramacao(); };
 
