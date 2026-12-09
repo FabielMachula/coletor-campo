@@ -2314,9 +2314,19 @@ iniciar();
         document.addEventListener('visibilitychange', () => { if (!document.hidden && navigator.onLine) reg.update(); });
         setInterval(() => { if (navigator.onLine) reg.update(); }, 30 * 60 * 1000);
       }).catch(e => console.warn('Service worker não registrado', e));
-      let recarregou = false;
+      // Versão nova ativada: recarrega na hora se o app acabou de abrir ou de voltar para a tela (até 20 s);
+      // no meio do uso, mostra a faixa azul e recarrega quando a pessoa tocar (ou na próxima vez que abrir).
+      let recarregou = false, abriuEm = Date.now();
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) abriuEm = Date.now(); else if (pendente && !recarregou) { recarregou = true; location.reload(); } });
+      let pendente = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
-        if (!recarregou) { recarregou = true; location.reload(); }
+        if (recarregou) return;
+        if (Date.now() - abriuEm < 20000) { recarregou = true; location.reload(); return; }
+        pendente = true;
+        const b = document.getElementById('update-banner');
+        b.textContent = 'Versão nova instalada. Toque aqui para recarregar.';
+        b.classList.remove('hidden');
+        b.onclick = () => { recarregou = true; location.reload(); };
       });
     });
   }
