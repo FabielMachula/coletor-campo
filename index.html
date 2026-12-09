@@ -366,6 +366,18 @@ main { max-width: 760px; margin-right: auto; padding: 14px 16px 40px; }
 .apont.ok .apont-tit { color: var(--ok); }
 .apont-campos { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; margin-top: 8px; }
 .apont-campos input[type=time] { min-width: 0; font-family: inherit; -webkit-appearance: none; appearance: none; min-height: 28px; }
+.apont-campos.tres { grid-template-columns: minmax(0,1.3fr) repeat(2, minmax(0,1fr)); }
+.apont-campos input[type=date] { min-width: 0; font-family: inherit; -webkit-appearance: none; appearance: none; min-height: 28px; }
+.apont-ref { font-weight: 600; color: var(--ok); font-size: 12px; }
+.apont-tar { margin: 10px 0 8px; }
+.fin-os-box { margin-top: 10px; }
+.ck-resumo { margin-top: 8px; padding: 8px 10px; border: 1px solid #b6e0c6; border-left: 4px solid var(--ok); border-radius: 8px; background: #eef8f2; font-size: 13px; color: #1d4a30; }
+.ck-resumo-tit { display: flex; align-items: center; gap: 4px; font-weight: 800; color: var(--ok); font-size: 12px; text-transform: uppercase; letter-spacing: .02em; }
+.ck-resumo-tit .ic { width: 1em; height: 1em; }
+.ck-resumo-hora { margin-top: 2px; font-size: 14px; }
+.ck-resumo-det { margin-top: 2px; color: #4c6658; }
+.ck-resumo .nok { color: var(--nok); }
+@media (max-width: 420px) { .apont-campos.tres { grid-template-columns: repeat(2, minmax(0,1fr)); } .apont-campos.tres label:first-child { grid-column: 1 / -1; } }
 .apont-total { margin-top: 6px; font-size: 13px; font-weight: 700; color: var(--navy-600); }
 .apont-total:empty { display: none; }
 .apont-total.erro { color: var(--nok); }
@@ -394,6 +406,14 @@ main { max-width: 760px; margin-right: auto; padding: 14px 16px 40px; }
 .btn.confirmando { outline: 3px solid #ffcc00; }
 .btn-fin-os { margin-top: 12px; padding: 13px; font-size: 16px; font-weight: 700; }
 .os-fin { margin-top: 12px; padding: 12px; border-radius: 10px; background: #dff3e7; color: var(--ok); font-weight: 700; text-align: center; }
+.ck-marca { display: flex; align-items: center; gap: 10px; margin-top: 8px; flex-wrap: wrap; font-size: 14px; color: #c7d6ee; }
+.ck-marca b { color: #fff; font-size: 16px; font-variant-numeric: tabular-nums; }
+.ck-marca span { margin-right: auto; }
+.ck-marca-fim { margin-bottom: 12px; }
+.ck-marca-fim .hint { margin-top: 4px; }
+.ck-marca-res { display: flex; align-items: center; gap: 8px; padding: 9px 10px; border-radius: 8px; background: #e8f6ee; border: 1px solid #b6e0c6; color: #1d6b3d; font-size: 14px; }
+.ck-marca-res svg { width: 18px; height: 18px; flex: none; }
+.ck-marca-res span { margin-right: auto; }
 .ck-timer { display: flex; align-items: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
 .ck-timer-lbl { font-size: 13px; color: #c7d6ee; margin-right: auto; }
 .ck-timer-val { font-size: 17px; color: #fff; font-variant-numeric: tabular-nums; }
@@ -1173,14 +1193,32 @@ const tipoOs = o => o.plano ? { nome: 'Plano', cls: 'plano' } : { nome: 'Rotina'
 
 // Botão em destaque para abrir o checklist de uma OS de rota de inspeção (cartão e tela da OS).
 function btnChecklistRota(o, feitos, grande) {
-  if ((feitos || checklistsFeitos())[o.diretriz]) return `<div class="ck-rota-ok">${ic('check')}Checklist da rota registrado</div>`;
+  const feito = (feitos || checklistsFeitos())[o.diretriz];
+  if (feito) return resumoRota(feito);
   return `<button class="btn ck-rota block btn-ck-rota ${grande ? 'grande' : ''}" data-dir="${esc(o.diretriz)}">${ic('check')}${S.checkDraft[o.diretriz] ? 'Continuar' : 'Abrir'} checklist da rota</button>`;
+}
+// Resumo da rota feita (referência para apontar as tarefas): data, início-fim, tempo e o que foi visto.
+function resumoRota(r) {
+  const dt = t => new Date(t).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+  const hm = t => new Date(t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  const it = (r.itens || []).filter(x => !String(x.seq).startsWith('FR'));
+  const nok = it.filter(x => x.resultado === 'NOK').length, sem = it.filter(x => !x.resultado).length;
+  const fora = (r.itens || []).length - it.length, os = new Set((r.itens || []).filter(x => x.abriuOs).map(x => x.seq)).size;
+  const min = Math.round((r.realizadoH || 0) * 60), tempo = Math.floor(min / 60) + 'h' + String(min % 60).padStart(2, '0');
+  const outros = [nok ? `<b class="nok">${nok} Não OK</b>` : '', sem ? `${sem} sem resposta` : '', fora ? `${fora} fora da rota` : '', os ? `${os} OS aberta${os > 1 ? 's' : ''}` : ''].filter(Boolean);
+  return `<div class="ck-resumo">
+    <div class="ck-resumo-tit">${ic('check')}Rota feita${r.sincronizado ? '' : ' · aguardando sinal'}</div>
+    <div class="ck-resumo-hora">${dt(r.inicio)} · <b>${hm(r.inicio)}</b> às <b>${hm(r.fim)}</b> · ${tempo}</div>
+    <div class="ck-resumo-det">${it.length} verificações${outros.length ? ' · ' + outros.join(' · ') : ''}</div>
+  </div>`;
 }
 function abrirChecklistRota(dir) { fecharModal(); mostrarView('rotas'); abrirChecklistNovo(dir); }
 // Abrir a rota pela lista ou pela Programação: começa sem busca de ponto (a busca só continua nos redesenhos)
 function abrirChecklistNovo(dir) { if (S.ckBusca) delete S.ckBusca[dir]; iniciarChecklist(dir); }
 
-// Hora inicial/final da OS digitadas e ainda não finalizadas (não se perdem quando a tela da OS é redesenhada)
+const dataHm = (t, soHora) => { const x = new Date(t), h = x.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  return soHora ? h : x.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) + ' ' + h; };
+// Data e hora inicial/final das tarefas digitadas e ainda não finalizadas (chave "OS|tarefa"; não se perdem quando a tela da OS é redesenhada)
 const rascApont = {};
 
 function abrirTarefas(dir) {
@@ -1201,6 +1239,23 @@ function abrirTarefas(dir) {
   const progOs = o.tarefas.reduce((s, x) => s + (x.horas || 0), 0);
   const msRota = t => (ckFeito.realizadoH || 0) * 3600000 * (progOs ? (t.horas || 0) / progOs : 1 / o.tarefas.length);
   const horasAuto = t => ckFeito ? { ms: msRota(t), fonte: 'checklist' } : tm ? { ms: msTarefa(), fonte: 'cronometro' } : null;
+  // Apontamento de Horas de cada tarefa: data, hora inicial e hora final (final menor que a inicial = passou da meia-noite).
+  // Na rota de inspeção com checklist feito, já vem com a data e o horário da rota, repartido entre as tarefas pelas horas
+  // programadas (uma depois da outra). O que for digitado fica guardado enquanto a tela é redesenhada.
+  const rascTarefa = t => {
+    const k = o.diretriz + '|' + t.tarefa;
+    if (rascApont[k]) return rascApont[k];
+    const ymd = x => x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0');
+    const hm = x => String(x.getHours()).padStart(2, '0') + ':' + String(x.getMinutes()).padStart(2, '0');
+    if (ckFeito && ckFeito.inicio && ckFeito.fim) {
+      const ini = new Date(ckFeito.inicio), dur = new Date(ckFeito.fim) - ini;
+      const peso = x => progOs ? (x.horas || 0) / progOs : 1 / o.tarefas.length;
+      const antes = tarefas.slice(0, tarefas.indexOf(t)).reduce((acc, x) => acc + peso(x), 0);
+      const i = new Date(+ini + dur * antes), f = new Date(+ini + dur * (antes + peso(t)));
+      return { dt: ymd(i), hi: hm(i), hf: hm(f), daRota: true };
+    }
+    return { dt: ymd(new Date()), hi: '', hf: '' };
+  };
   const hora = d => new Date(d).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 
   abrirModal(`<div class="os-num" style="margin-right:34px">OS ${esc(o.diretriz)}</div>
@@ -1208,21 +1263,15 @@ function abrirTarefas(dir) {
     <div class="meta"><span class="tag ${tipoOs(o).cls}">${tipoOs(o).nome}</span>${o.rota ? '<span class="tag rota">Rota de inspeção</span>' : ''}
       ${o.objeto ? `<span class="tag">${esc(o.objeto)}</span> ${esc(o.objetoDesc)}` : ''}
       ${o.prioridade ? `<span>· Prioridade ${esc(o.prioridade)}</span>` : ''}${o.tipo ? `<span>· ${esc(o.tipo)}</span>` : ''}</div>
-    ${o.rota && !fin ? btnChecklistRota(o, null, true) + `<div class="hint" style="text-align:center;margin:4px 0 10px">${ckFeito ? 'Checklist feito: falta o Apontamento de Horas e Finalizar OS' : 'Ao finalizar o checklist, a tarefa da rota é finalizada sozinha'}</div>` : ''}
+    ${o.rota && !fin ? btnChecklistRota(o, null, true) + `<div class="hint" style="text-align:center;margin:4px 0 10px">${ckFeito ? 'Referência para o apontamento das tarefas abaixo (data e horas já vêm preenchidas)' : 'Ao finalizar o checklist, a data e as horas da rota vão para o apontamento das tarefas'}</div>` : ''}
 
     ${fin ? `<div class="os-fin">${ic('check')}OS finalizada em ${hora(fin.criadoEm)}${fin.sincronizado ? ' · enviada' : ' · aguardando sinal'}</div>
         ${fin.horaInicial ? `<div class="apont ok"><div class="apont-tit">Apontamento de Horas</div>
           <div class="apont-res">${esc(fin.horaInicial)} às ${esc(fin.horaFinal)} · <b>${num(fin.horasApontadas)} h</b></div></div>` : ''}`
-      : (() => { const rs = rascApont[o.diretriz] || {}; return `<div class="apont" id="apont-os">
-          <div class="apont-tit">Apontamento de Horas</div>
-          <div class="apont-campos">
-            <label class="hcampo edit"><span>Hora inicial *</span><input type="time" class="hi" value="${esc(rs.hi || '')}"></label>
-            <label class="hcampo edit"><span>Hora final *</span><input type="time" class="hf" value="${esc(rs.hf || '')}"></label>
-          </div>
-          <div class="apont-total"></div>
+      : `<div class="fin-os-box">
           <button class="btn stop block btn-fin-os ${abertas ? 'bloq' : ''}" id="btn-finalizar-os">${ic('stop')}Finalizar OS</button>
-          <div class="hint" style="text-align:center;margin-top:4px">${abertas ? `Finalize as tarefas para liberar: ${abertas} de ${tarefas.length} aberta(s)` : 'Todas as tarefas finalizadas: preencha as horas e finalize a OS'}</div>
-        </div>`; })()}
+          <div class="hint" style="text-align:center;margin-top:4px">${abertas ? `Finalize as tarefas para liberar: ${abertas} de ${tarefas.length} aberta(s)` : 'Todas as tarefas finalizadas: toque para finalizar a OS'}</div>
+        </div>`}
 
     ${fin ? '' : `<div class="timer-line">
         <span class="timer-lbl">Cronômetro da OS</span>
@@ -1252,10 +1301,18 @@ function abrirTarefas(dir) {
           <div class="hcampo ro"><span>Horas programadas</span><b>${num(t.horas)} h</b></div>
           <div class="hcampo ${feita && a.horasApontadas != null ? 'ok' : 'ro'}"><span>${rotTrab}</span><b>${trab}</b></div>
         </div>
-        ${feita ? `${r.horasApontadas != null ? `<div class="hint">Apontado na tarefa: <b>${num(a.horasApontadas)} h</b>${r.fonteHoras === 'checklist' ? ' (do checklist da rota)' : r.fonteHoras === 'cronometro' ? ' (do cronômetro da OS)' : ''}</div>` : ''}${r.obs ? `<div class="hint">Obs.: ${esc(r.obs)}</div>` : ''}
+        ${feita ? `${r.horasApontadas != null ? `<div class="hint">Apontado na tarefa: ${r.fonteHoras === 'hora' && r.inicio ? `${dataHm(r.inicio)} às ${dataHm(r.fim, true)} · ` : ''}<b>${num(a.horasApontadas)} h</b>${r.fonteHoras === 'checklist' ? ' (do checklist da rota)' : r.fonteHoras === 'cronometro' ? ' (do cronômetro da OS)' : ''}</div>` : ''}${r.obs ? `<div class="hint">Obs.: ${esc(r.obs)}</div>` : ''}
             <div class="row"><span class="tag ok">${ic('check')}Tarefa finalizada</span> <span class="hint">${pend ? 'aguardando sinal' : 'salva na planilha'}</span></div>`
           : fin ? '<div class="row"><span class="tag pend">Tarefa não finalizada</span></div>'
-          : `${!horasAuto(t) ? `<div class="hint aviso-cron">${o.rota ? 'Finalize o checklist da rota (as horas vêm do cronômetro dele) ou inicie o cronômetro da OS.' : 'Inicie o cronômetro da OS: as horas da tarefa vêm dele ao finalizar.'}</div>` : ''}
+          : `${(() => { const rs = rascTarefa(t); return `<div class="apont apont-tar">
+              <div class="apont-tit">Apontamento de Horas da tarefa${rs.daRota ? ' <span class="apont-ref">(da rota feita)</span>' : ''}</div>
+              <div class="apont-campos tres">
+                <label class="hcampo edit"><span>Data *</span><input type="date" class="dt" value="${esc(rs.dt || '')}"></label>
+                <label class="hcampo edit"><span>Hora inicial *</span><input type="time" class="hi" value="${esc(rs.hi || '')}"></label>
+                <label class="hcampo edit"><span>Hora final *</span><input type="time" class="hf" value="${esc(rs.hf || '')}"></label>
+              </div>
+              <div class="apont-total"></div>
+            </div>`; })()}
             <input class="obs" placeholder="Observação (opcional)">
             <button class="btn go block btn-fin-tar" data-acao="finalizar">${ic('check')}Finalizar tarefa</button>`}
       </div>`;
@@ -1264,54 +1321,50 @@ function abrirTarefas(dir) {
 
   const reabrir = msg => { toast(msg); abrirTarefas(dir); renderProgramacao(); };
 
-  // Apontamento de Horas da OS (só na finalização): hora inicial e final (hoje). Final menor que a inicial = passou da
-  // meia-noite (início ontem). As horas apontadas são a diferença; início e fim vão nas colunas Início/Fim do Retorno Apontamento.
   const periodo = box => {
-    const hi = box.querySelector('.hi').value, hf = box.querySelector('.hf').value;
-    if (!hi || !hf) return { hi, hf };
-    const [a1, a2] = hi.split(':').map(Number), [b1, b2] = hf.split(':').map(Number);
-    const agora = new Date(), fim = new Date(); fim.setHours(b1, b2, 0, 0);
-    if (fim - agora > 3600000) fim.setDate(fim.getDate() - 1);   // ex.: às 00:30 apontando 22:00 às 23:30 (foi ontem)
-    const ini = new Date(fim); ini.setHours(a1, a2, 0, 0);
-    if (ini > fim) ini.setDate(ini.getDate() - 1);
-    return { hi, hf, ini, fim, h: Math.round((fim - ini) / 36000) / 100 };
+    const dt = box.querySelector('.dt').value, hi = box.querySelector('.hi').value, hf = box.querySelector('.hf').value;
+    if (!dt || !hi || !hf) return { dt, hi, hf };
+    const ini = new Date(dt + 'T' + hi + ':00'), fim = new Date(dt + 'T' + hf + ':00');
+    if (fim < ini) fim.setDate(fim.getDate() + 1);   // ex.: 22:00 às 01:30 (terminou no dia seguinte)
+    return { dt, hi, hf, ini, fim, h: Math.round((fim - ini) / 36000) / 100 };
   };
   const mostrarTotal = box => {
     const pr = periodo(box), el = box.querySelector('.apont-total');
-    const dia = d => d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }), hoje = new Date().toDateString();
     el.classList.toggle('erro', pr.h === 0 || pr.h > 12);
     el.textContent = pr.h == null ? '' : pr.h === 0 ? 'Hora final igual à inicial'
-      : `Total apontado: ${num(pr.h)} h${pr.ini.toDateString() !== hoje || pr.fim.toDateString() !== hoje ? ` (${dia(pr.ini)} ${pr.hi} a ${dia(pr.fim)} ${pr.hf})` : ''}${pr.h > 12 ? ' · confira as horas' : ''}`;
+      : `Total apontado: ${num(pr.h)} h${pr.fim.toDateString() !== pr.ini.toDateString() ? ' (termina no dia seguinte)' : ''}${pr.h > 12 ? ' · confira as horas' : ''}`;
   };
-  const boxOs = $('#apont-os');
-  if (boxOs) {
-    boxOs.querySelectorAll('input').forEach(i => i.oninput = i.onchange = () => {
-      rascApont[o.diretriz] = { hi: boxOs.querySelector('.hi').value, hf: boxOs.querySelector('.hf').value };
-      mostrarTotal(boxOs);
+  $('#modal-body').querySelectorAll('.task .apont-tar').forEach(box => {
+    const k = o.diretriz + '|' + box.closest('.task').dataset.tar;
+    box.querySelectorAll('input').forEach(i => i.oninput = i.onchange = () => {
+      rascApont[k] = { dt: box.querySelector('.dt').value, hi: box.querySelector('.hi').value, hf: box.querySelector('.hf').value };
+      mostrarTotal(box);
     });
-    mostrarTotal(boxOs);
-  }
+    mostrarTotal(box);
+  });
 
   // Finalizar tarefa: uma linha no Retorno Apontamento. As horas apontadas da tarefa vêm sozinhas do cronômetro
   // (da OS, ou do checklist nas rotas de inspeção). O Apontamento de Horas (hora inicial/final) é o da finalização da OS.
   const finalizarTarefa = async box => {
     const t = o.tarefas.find(x => x.tarefa === box.dataset.tar);
-    const hx = horasAuto(t);
-    if (!hx) return toast(o.rota ? 'Finalize o checklist da rota ou inicie o cronômetro da OS antes de finalizar a tarefa.'
-                                 : 'Inicie o cronômetro da OS antes: as horas da tarefa vêm dele.');
-    const ms = Math.round(hx.ms), h = Math.round(ms / 36000) / 100;
-    // Período da tarefa (colunas Início/Fim): o do checklist, ou o trecho do cronômetro desde a tarefa anterior
-    const anterior = tm && S.registros.filter(r => r.tipo === 'TAREFA' && r.diretriz === o.diretriz && r.criadoEm >= tm.inicio && r.fonteHoras !== 'checklist')
-      .map(r => r.criadoEm).sort().pop();
-    const periodoT = hx.fonte === 'checklist' ? { inicio: ckFeito.inicio, fim: ckFeito.fim } : { inicio: anterior || tm.inicio, fim: new Date().toISOString() };
+    const ap = box.querySelector('.apont-tar'), pr = periodo(ap);
+    if (!pr.dt) { ap.querySelector('.dt').focus(); return toast('Preencha a data do apontamento da tarefa.'); }
+    if (!pr.hi) { ap.querySelector('.hi').focus(); return toast('Preencha a hora inicial da tarefa.'); }
+    if (!pr.hf) { ap.querySelector('.hf').focus(); return toast('Preencha a hora final da tarefa.'); }
+    if (!pr.h) { ap.querySelector('.hf').focus(); return toast('A hora final precisa ser diferente da inicial.'); }
+    // Confirmação: depois de finalizada, a tarefa fica travada no app e qualquer correção é feita direto no IFS (ERP)
+    if (!confirm(`Finalizar a tarefa ${t.tarefa}?\n\nApontamento: ${dataHm(pr.ini)} às ${dataHm(pr.fim, pr.fim.toDateString() === pr.ini.toDateString())} (${num(pr.h)} h)\n\nAtenção: depois de finalizada, a tarefa não pode mais ser alterada no aplicativo. Qualquer correção só poderá ser feita direto no IFS.`)) return;
+    // Horas trabalhadas (referência): cronômetro da OS desde a tarefa anterior, ou a parte da rota feita
+    const hx = horasAuto(t), ms = hx ? Math.round(hx.ms) : null;
     await salvarRegistro({
       tipo: 'TAREFA', diretriz: o.diretriz, tarefa: t.tarefa, descricao: t.descricao, situacao: 'Concluída',
-      inicio: periodoT.inicio, fim: periodoT.fim,
-      horasProgramadas: t.horas, horasApontadas: h, horasAcumuladas: h, msTrabalhado: ms, fonteHoras: hx.fonte,
-      horasTrabalhadas: h, obs: box.querySelector('.obs').value.trim(),
+      inicio: pr.ini.toISOString(), fim: pr.fim.toISOString(), horaInicial: pr.hi, horaFinal: pr.hf,
+      horasProgramadas: t.horas, horasApontadas: pr.h, horasAcumuladas: pr.h, msTrabalhado: ms, fonteHoras: 'hora',
+      horasTrabalhadas: ms != null ? Math.round(ms / 36000) / 100 : null, obs: box.querySelector('.obs').value.trim(),
       descOs: o.descricao, objeto: o.objeto, objetoDesc: o.objetoDesc, org: t.org, dia: t.dia, dataProg: t.data
     });
-    reabrir(`Tarefa ${t.tarefa} finalizada: ${num(h)} h`);
+    delete rascApont[o.diretriz + '|' + t.tarefa];
+    reabrir(`Tarefa ${t.tarefa} finalizada: ${num(pr.h)} h`);
   };
   $('#modal-body').querySelectorAll('.task [data-acao="finalizar"]').forEach(b => {
     const box = b.closest('.task');
@@ -1346,32 +1399,31 @@ function abrirTarefas(dir) {
   if (bf) {
     bf.onclick = () => {
       if (abertas) return toast(`Finalize ${abertas === 1 ? 'a tarefa aberta' : 'as ' + abertas + ' tarefas abertas'} antes de finalizar a OS.`);
-      const pr = periodo(boxOs);
-      if (!pr.hi) { boxOs.querySelector('.hi').focus(); return toast('Preencha a hora inicial do apontamento.'); }
-      if (!pr.hf) { boxOs.querySelector('.hf').focus(); return toast('Preencha a hora final do apontamento.'); }
-      if (!pr.h) { boxOs.querySelector('.hf').focus(); return toast('A hora final precisa ser diferente da inicial.'); }
       if (bf.disabled) return;
-      bf.disabled = true; finalizarOs(pr).catch(e => { bf.disabled = false; toast('Erro ao finalizar a OS: ' + (e && e.message || e)); });
+      bf.disabled = true; finalizarOs().catch(e => { bf.disabled = false; toast('Erro ao finalizar a OS: ' + (e && e.message || e)); });
     };
   }
-  const finalizarOs = async pr => {
+  // Finalizar OS: o apontamento é por tarefa; a linha "OS finalizada" leva a soma das tarefas e o período delas.
+  const finalizarOs = async () => {
     const tm = S.timers[o.diretriz];
     const agoraFim = new Date();
     const ms = tm ? tempoMs(tm) : 0;
+    const regsT = S.registros.filter(r => r.tipo === 'TAREFA' && r.diretriz === o.diretriz);
+    const somaT = Math.round(regsT.reduce((s, r) => s + (r.horasApontadas || 0), 0) * 100) / 100;
+    const ini = regsT.map(r => r.inicio).filter(Boolean).sort()[0], fimT = regsT.map(r => r.fim).filter(Boolean).sort().pop();
     await salvarRegistro({
       tipo: 'APONTAMENTO', finalizada: true, diretriz: o.diretriz, descOs: o.descricao, objeto: o.objeto, objetoDesc: o.objetoDesc,
-      inicio: pr.ini.toISOString(), fim: pr.fim.toISOString(), horaInicial: pr.hi, horaFinal: pr.hf, ms,
+      inicio: ini || '', fim: fimT || agoraFim.toISOString(), ms,
       horas: Math.round(ms / 36000) / 100, // cronômetro, sem as pausas
       pausas: tm ? Math.max(0, Math.round((agoraFim - new Date(tm.inicio) - ms) / 36000) / 100) : 0,
-      horasApontadas: pr.h,
-      horasTarefas: Math.round(S.registros.filter(r => r.tipo === 'TAREFA' && r.diretriz === o.diretriz).reduce((s, r) => s + (r.horasApontadas || 0), 0) * 100) / 100,
+      horasApontadas: somaT,
+      horasTarefas: somaT,
       horasProgramadas: o.tarefas.reduce((s, x) => s + x.horas, 0),
       tarefasAbertas: abertas
     });
     delete S.timers[o.diretriz];
-    delete rascApont[o.diretriz];
     await Store.set('timers', S.timers);
-    reabrir(`OS ${o.diretriz} finalizada (${num(pr.h)} h)`);
+    reabrir(`OS ${o.diretriz} finalizada (${num(somaT)} h)`);
   };
 }
 
@@ -1531,7 +1583,8 @@ function iniciarChecklist(dir) {
       </div>
       <div class="os-num" style="margin-top:10px">OS ${esc(o.diretriz)}${ck.rota ? ' · Rota ' + esc(ck.rota) : ''}</div>
       <div style="font-weight:700">${esc(ck.nome || o.descricao)}</div>
-      <div class="hint" style="color:#c7d6ee">${ck.area ? esc(ck.area) + ' · ' : ''}${esc(S.executante.apelido)} (${esc(S.executante.matricula)}) · início ${new Date(d.inicio).toLocaleString('pt-BR')}${ck.previsto ? ' · previsto ' + num(ck.previsto) + ' h' : ''}</div>
+      <div class="hint" style="color:#c7d6ee">${ck.area ? esc(ck.area) + ' · ' : ''}${esc(S.executante.apelido)} (${esc(S.executante.matricula)})${ck.previsto ? ' · previsto ' + num(ck.previsto) + ' h' : ''}</div>
+      <div class="ck-marca" id="ck-marca-ini"></div>
       <div class="ck-timer" id="ck-timer"></div>
       ${porEtapa ? `<div class="ck-etapas-nav"><span>${etapas.length} etapas${(ck.campos || []).length ? ' · os parâmetros são pedidos em cada etapa' : ''}:</span>${etapas.map((e, i) =>
         `<button class="btn light small" data-ir-etapa="${i}">${i + 1}. ${esc(nomeEtapa(e))}</button>`).join('')}</div>` : inputsCampos('')}
@@ -1577,9 +1630,10 @@ function iniciarChecklist(dir) {
       </div>`).join('')}
     </div>
     <div class="ck-tempo">
+      <div class="ck-marca-fim" id="ck-marca-fim"></div>
       <label for="ck-tempo">Apontamento do tempo total da rota de inspeção (horas:minutos)</label>
-      <input id="ck-tempo" type="text" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="Ex.: 02:15">
-      <div class="ck-tempo-aviso" id="ck-tempo-aviso">Sem preenchimento, ao finalizar será apontado o tempo do cronômetro (sem as pausas).</div>
+      <input id="ck-tempo" type="text" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="Ex.: 02:15" value="${esc(d.tempo || '')}">
+      <div class="ck-tempo-aviso${d.tempo ? ' hidden' : ''}" id="ck-tempo-aviso">Sem preenchimento, ao finalizar será apontado o tempo do cronômetro (sem as pausas).</div>
       <button class="btn primary block" id="ck-finalizar">Finalizar checklist</button>
     </div>
     <p class="hint center">As respostas ficam salvas mesmo sem sinal.</p>
@@ -1633,6 +1687,34 @@ function iniciarChecklist(dir) {
     };
   };
   desenharTimer();
+  // Hora de início e de fim da rota: relógio do aparelho, guardadas no rascunho (funciona sem sinal).
+  // Início = quando o checklist foi aberto, ou o "Marcar início agora" (zera o cronômetro). Fim = "Marcar fim da rota"
+  // (pausa o cronômetro e preenche o tempo), ou o momento de Finalizar. Vão nas colunas Início/Fim do Retorno Checklist.
+  const hm = t => { const x = new Date(t), h = x.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    return x.toDateString() === new Date().toDateString() ? h : x.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) + ' ' + h; };
+  const desenharMarcas = () => {
+    $('#ck-marca-ini').innerHTML = `<span>Início da rota <b>${hm(d.inicio)}</b></span>${d.fim ? '' : '<button class="btn light small" id="ck-marcar-ini" type="button">' + ic('relogio') + 'Marcar início agora</button>'}`;
+    $('#ck-marca-fim').innerHTML = d.fim
+      ? `<div class="ck-marca-res">${ic('check')}<span>Rota de <b>${hm(d.inicio)}</b> a <b>${hm(d.fim)}</b></span><button class="btn link small" id="ck-desf-fim" type="button">Desfazer</button></div>`
+      : `<button class="btn go block" id="ck-marcar-fim" type="button">${ic('stop')}Marcar fim da rota</button>
+         <div class="hint">Toque ao terminar de percorrer a rota. Sem marcar, o fim é a hora em que finalizar o checklist.</div>`;
+    const bi = $('#ck-marcar-ini');
+    if (bi) bi.onclick = () => {
+      if (!confirm('Marcar o início da rota agora? O cronômetro volta a zero.')) return;
+      const t = new Date().toISOString();
+      d.inicio = t; d.tm = { inicio: t, acumulado: 0, rodando: t };
+      salvarDraft(); desenharTimer(); desenharMarcas(); toast('Início da rota marcado: ' + hm(t));
+    };
+    const bf = $('#ck-marcar-fim');
+    if (bf) bf.onclick = () => {
+      const t = new Date().toISOString();
+      d.fim = t; if (d.tm.rodando) { d.tm.acumulado = tempoMs(d.tm); d.tm.rodando = null; }
+      if (!inTempo.value.trim()) { inTempo.value = d.tempo = hhmm(tempoMs(d.tm) / 36e5); $('#ck-tempo-aviso').classList.add('hidden'); }
+      salvarDraft(); desenharTimer(); desenharMarcas(); toast('Fim da rota marcado: ' + hm(t));
+    };
+    const bd = $('#ck-desf-fim');
+    if (bd) bd.onclick = () => { delete d.fim; d.tm.rodando = new Date().toISOString(); salvarDraft(); desenharTimer(); desenharMarcas(); };
+  };
   el.querySelectorAll('.ck-campo').forEach(i => i.oninput = () => { d.campos[i.dataset.campo] = i.value; salvarDraft(); });
   el.querySelectorAll('[data-ir-etapa]').forEach(b => b.onclick = () => $('#ck-etapa-' + b.dataset.irEtapa).scrollIntoView({ behavior: 'smooth', block: 'start' }));
   el.querySelectorAll('.check-item').forEach(box => {
@@ -1789,12 +1871,14 @@ function iniciarChecklist(dir) {
     const dg = inTempo.value.replace(/\D/g, '').slice(0, 4);
     inTempo.value = dg.length > 2 ? dg.slice(0, -2) + ':' + dg.slice(-2) : dg;
     $('#ck-tempo-aviso').classList.toggle('hidden', inTempo.value !== '');
+    d.tempo = inTempo.value; salvarDraft();
   };
-  inTempo.onblur = () => { const h = lerHhmm(inTempo.value); if (inTempo.value && !isNaN(h)) inTempo.value = hhmm(h); };
+  inTempo.onblur = () => { const h = lerHhmm(inTempo.value); if (inTempo.value && !isNaN(h)) { inTempo.value = d.tempo = hhmm(h); salvarDraft(); } };
+  desenharMarcas();
   $('#ck-finalizar').onclick = async () => {
     const falta = total - respondidos();
     if (falta && !confirm(`${falta} verificação(ões) sem resposta. Finalizar mesmo assim?`)) return;
-    const fim = new Date();
+    const fim = d.fim ? new Date(d.fim) : new Date();
     const calc = Math.round(tempoMs(d.tm) / 36e5 * 100) / 100;   // cronômetro, sem as pausas
     const tempo = inTempo.value.trim() ? lerHhmm(inTempo.value) : NaN;
     if (inTempo.value.trim() && isNaN(tempo)) { toast('Tempo inválido: use horas:minutos, ex.: 02:15'); inTempo.focus(); return; }
@@ -1810,21 +1894,8 @@ function iniciarChecklist(dir) {
     await salvarRegistro({ tipo: 'CHECKLIST', diretriz: o.diretriz, checklist: ck.nome || o.descricao,
       inicio: d.inicio, fim: fim.toISOString(), realizadoH: isNaN(tempo) ? calc : tempo, itens,
       cabecalho: textoCabecalho(), midias, qtdFotos: midias.length });
-    // Finaliza sozinho as tarefas da OS da rota que ainda estão abertas (o mesmo registro do botão "Finalizar tarefa"):
-    // horas = tempo do checklist repartido entre as tarefas pelas horas programadas (igual à tela da OS).
     const realizado = isNaN(tempo) ? calc : tempo, ap = apontamentos();
-    const progOs = o.tarefas.reduce((s, x) => s + (x.horas || 0), 0);
     const abertas = o.tarefas.filter(t => !(ap[chaveTarefa(o.diretriz, t.tarefa)] || {}).finalizada);
-    for (const t of abertas) {
-      const ms = Math.round(realizado * 3600000 * (progOs ? (t.horas || 0) / progOs : 1 / o.tarefas.length)), h = Math.round(ms / 36000) / 100;
-      await salvarRegistro({
-        tipo: 'TAREFA', diretriz: o.diretriz, tarefa: t.tarefa, descricao: t.descricao, situacao: 'Concluída',
-        inicio: d.inicio, fim: fim.toISOString(),
-        horasProgramadas: t.horas, horasApontadas: h, horasAcumuladas: h, msTrabalhado: ms, fonteHoras: 'checklist',
-        horasTrabalhadas: h, obs: 'Finalizada pelo checklist da rota',
-        descOs: o.descricao, objeto: o.objeto, objetoDesc: o.objetoDesc, org: t.org, dia: t.dia, dataProg: t.data
-      });
-    }
     delete S.checkDraft[dir]; salvarDraft();
     fecharChecklist();
     // Aviso: a(s) tarefa(s) da rota foram finalizadas, mas apontar as horas e finalizar a ORDEM DE SERVIÇO
@@ -1833,11 +1904,10 @@ function iniciarChecklist(dir) {
     abrirModal(`<div class="ck-fim">
       <div class="ck-fim-ok">${ic('check')}Checklist salvo</div>
       <div class="ck-fim-atencao"><b>Atenção:</b> este checklist é uma tarefa da <b>OS ${esc(o.diretriz)}</b>. A ORDEM DE SERVIÇO ainda não foi encerrada.</div>
-      <p>${n ? `${n === 1 ? 'A tarefa foi marcada como concluída' : `As ${n} tarefas foram marcadas como concluídas`} e o tempo apontado na rota (<b>${hhmm(realizado)}</b>) ficou registrado nela${n === 1 ? '' : 's'}, em Minha programação, como referência.`
-        : `As tarefas já estavam concluídas. O tempo apontado na rota foi <b>${hhmm(realizado)}</b>.`}</p>
-      <p style="margin-bottom:4px">Ainda falta fechar a ORDEM DE SERVIÇO:</p>
+      <p>Rota de <b>${dataHm(d.inicio)}</b> às <b>${dataHm(fim, true)}</b> (${hhmm(realizado)}). O resumo fica em Minha programação, como referência.</p>
+      <p style="margin-bottom:4px">Ainda falta, na tela da OS:</p>
       <ol>
-        <li>Preencher o Apontamento de Horas da OS (hora inicial e hora final);</li>
+        ${n ? `<li>Conferir o Apontamento de Horas ${n === 1 ? 'da tarefa' : `de cada uma das ${n} tarefas`} (data, hora inicial e final já vêm da rota) e tocar em Finalizar tarefa;</li>` : ''}
         <li>Tocar em Finalizar OS.</li>
       </ol>
       <button class="btn primary block" id="ck-fim-ir">Ir para a OS ${esc(o.diretriz)}</button>
