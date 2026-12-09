@@ -257,6 +257,19 @@ main { max-width: 760px; margin-right: auto; padding: 14px 16px 40px; }
 .check-item.feito .ck-st { color: var(--ok); }
 .check-item.nok .ck-st { color: var(--nok); }
 .check-item .ck-os-item { display: block; margin: 0 0 2px auto; }
+/* Situação do ponto inteiro (Ponto inexistente, Sem acesso...) */
+.ck-sit-linha { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 4px 10px; margin: 4px 0 8px; }
+.ck-sit-linha .ck-os-item { margin: 0 0 4px auto; flex: none; }
+.ck-sit { flex: 1; min-width: 190px; font-size: 12px; font-weight: 700; color: var(--muted); }
+.ck-sit select { display: block; width: 100%; margin-top: 3px; padding: 9px 8px; border: 1px solid var(--line); border-radius: 8px;
+  background: #fff; font: inherit; font-size: 15px; font-weight: 600; color: var(--text); }
+.ck-sit.sel select { background: #6b7a90; border-color: #6b7a90; color: #fff; }
+.ck-sit select option { color: #000; background: #fff; }
+.ck-sit-aviso { background: #eef1f5; border: 1px dashed #9aa7b8; border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; font-size: 13px; color: var(--muted); }
+.ck-sit-aviso b { display: block; font-size: 15px; color: var(--text); margin-bottom: 2px; }
+.check-item.sit { border-left-color: #6b7a90; }
+.check-item.sit .ck-num { background: #6b7a90; }
+.check-item.sit .ck-st { color: #4f5d70; max-width: 78px; text-align: right; line-height: 1.2; }
 .ck-corpo > .hint { font-weight: 700; color: var(--text); }
 /* Medição dividida em LA / LC: duas caixas lado a lado */
 .medida-lados { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 8px; }
@@ -280,6 +293,13 @@ main { max-width: 760px; margin-right: auto; padding: 14px 16px 40px; }
 .ck-tempo input:focus { outline: none; border-color: var(--navy-600); background: #fff; box-shadow: 0 0 0 3px rgba(27,69,121,.12); }
 .ck-tempo-aviso { font-size: 12px; line-height: 1.35; color: #8a5a0b; background: #fff6e5; border: 1px solid #f1d9a8; border-radius: 8px; padding: 8px 10px; }
 .ck-tempo #ck-finalizar { margin-top: 12px; }
+/* Aviso ao finalizar o checklist: a OS da rota ainda precisa ser fechada em Minha programação */
+.ck-fim p, .ck-fim ol { margin: 0 0 10px; font-size: 15px; line-height: 1.4; }
+.ck-fim ol { padding-left: 22px; margin-bottom: 16px; }
+.ck-fim li { margin-bottom: 3px; }
+.ck-fim-ok { display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: 18px; color: var(--ok); margin: 0 34px 12px 0; }
+.ck-fim-ok svg { width: 22px; height: 22px; }
+.ck-fim-atencao { background: #fff6e5; border: 1px solid #f1d9a8; border-left: 5px solid #d98a1c; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; font-size: 15px; line-height: 1.4; color: #5c3d07; }
 .seg { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 6px; }
 .seg button { border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 9px 4px; font-weight: 600; cursor: pointer; }
 .seg button.sel[data-v="OK"] { background: var(--ok); color: #fff; border-color: var(--ok); }
@@ -1188,7 +1208,7 @@ function abrirTarefas(dir) {
     <div class="meta"><span class="tag ${tipoOs(o).cls}">${tipoOs(o).nome}</span>${o.rota ? '<span class="tag rota">Rota de inspeção</span>' : ''}
       ${o.objeto ? `<span class="tag">${esc(o.objeto)}</span> ${esc(o.objetoDesc)}` : ''}
       ${o.prioridade ? `<span>· Prioridade ${esc(o.prioridade)}</span>` : ''}${o.tipo ? `<span>· ${esc(o.tipo)}</span>` : ''}</div>
-    ${o.rota && !fin ? btnChecklistRota(o, null, true) + '<div class="hint" style="text-align:center;margin:4px 0 10px">Preencha o checklist e depois finalize a tarefa aqui</div>' : ''}
+    ${o.rota && !fin ? btnChecklistRota(o, null, true) + `<div class="hint" style="text-align:center;margin:4px 0 10px">${ckFeito ? 'Checklist feito: falta o Apontamento de Horas e Finalizar OS' : 'Ao finalizar o checklist, a tarefa da rota é finalizada sozinha'}</div>` : ''}
 
     ${fin ? `<div class="os-fin">${ic('check')}OS finalizada em ${hora(fin.criadoEm)}${fin.sincronizado ? ' · enviada' : ' · aguardando sinal'}</div>
         ${fin.horaInicial ? `<div class="apont ok"><div class="apont-tit">Apontamento de Horas</div>
@@ -1418,8 +1438,14 @@ function pontosDaRota(o) {
 
 // Respostas de verificação: OK, Não OK (NOK) e o 3º quadrado com o menu abaixo. A opção do menu vai como texto
 // no resultado e o servidor grava qualquer uma delas no Retorno Checklist. Para criar outra, é só acrescentar aqui.
-const OUTROS_RESULT = ['Não realizado', 'Ponto inexistente', 'Sem acesso', 'Equipamento parado', 'Ajuste do Plano'];
+const OUTROS_VERIF = ['Sem acesso', 'Não realizado', 'Ajustar no aplicativo', 'Remover do plano'];
 const LEGADO_RESULT = { NR: 'Não realizado', PI: 'Ponto inexistente' };   // códigos da v25
+// Situação do equipamento (menu no topo do ponto aberto; o padrão é "Equipamento em operação normal").
+// Escolhida outra, vale para todas as verificações do ponto, que ficam escondidas; o servidor recebe cada
+// verificação com esse resultado (igual ao menu Outros).
+const SITUACAO_PONTO = ['Equipamento inexistente', 'Equipamento parado', 'Sem acesso ao equipamento', 'Inspeção não realizada'];
+// Todos os textos que contam como "Outros" (atuais + antigos, para rascunhos salvos em versões anteriores)
+const OUTROS_RESULT = [...OUTROS_VERIF, 'Ponto inexistente', 'Equipamento parado', 'Ajuste do Plano'];
 
 // Medição (verificação que começa com "#") em ponto com os dois lados, como "ROLO ... (LA / LC)":
 // a caixa do valor vira duas, uma para o LA e outra para o LC. Cada lado vai como uma verificação
@@ -1462,7 +1488,7 @@ function iniciarChecklist(dir) {
     return porEtapa ? `<label class="ck-campo-l">${esc(c)}${inp}</label>` : inp; }).join('');
   S.checkAtual = dir;
   if (!S.checkDraft[dir]) S.checkDraft[dir] = { inicio: new Date().toISOString(), itens: {} };
-  const d = S.checkDraft[dir]; d.coment = d.coment || {}; d.os = d.os || {}; d.campos = d.campos || {}; d.extras = d.extras || []; d.fotos = d.fotos || {};
+  const d = S.checkDraft[dir]; d.coment = d.coment || {}; d.os = d.os || {}; d.campos = d.campos || {}; d.extras = d.extras || []; d.fotos = d.fotos || {}; d.sit = d.sit || {};
   // Cronômetro do checklist (mesmo formato do cronômetro da OS); rascunhos antigos contam desde o início
   if (!d.tm) d.tm = { inicio: d.inicio, acumulado: 0, rodando: d.inicio };
   Object.values(d.itens).forEach(it => { if (LEGADO_RESULT[it.resultado]) it.resultado = LEGADO_RESULT[it.resultado]; });
@@ -1494,7 +1520,7 @@ function iniciarChecklist(dir) {
           ${medida(v) ? `<input class="medida" type="number" step="any" inputmode="decimal" data-verif="${esc(v)}" placeholder="Valor" value="${esc(it.resultado || '')}">`
           : `<div class="seg seg3" data-verif="${esc(v)}"${OUTROS_RESULT.includes(it.resultado) ? ` data-outro="${esc(it.resultado)}"` : ''}>${['OK', 'NOK'].map(r =>
             `<button data-v="${r}" class="${it.resultado === r ? 'sel' : ''}">${r === 'NOK' ? 'Não OK' : 'OK'}</button>`).join('')}<select class="seg-mais${OUTROS_RESULT.includes(it.resultado) ? ' sel' : ''}">
-              <option value="">Outros</option>${OUTROS_RESULT.map(r => `<option${it.resultado === r ? ' selected' : ''}>${esc(r)}</option>`).join('')}</select></div>`}`; }).join('');
+              <option value="">Outros</option>${OUTROS_RESULT.filter(r => OUTROS_VERIF.includes(r) || it.resultado === r).map(r => `<option${it.resultado === r ? ' selected' : ''}>${esc(r)}</option>`).join('')}</select></div>`}`; }).join('');
   $('#lista-rotas').classList.add('hidden');
   const el = $('#checklist'); el.classList.remove('hidden');
   el.innerHTML = `
@@ -1529,8 +1555,12 @@ function iniciarChecklist(dir) {
           <span class="ck-seta">${ic('seta')}</span>
         </button>
         <div class="ck-corpo">
-        <button class="btn link small ck-os-item">${d.os[p.seq] ? ic('check') + 'OS aberta' : ic('mais') + 'Abrir OS'}</button>
-        ${htmlVerif(p)}
+        <div class="ck-sit-linha">
+          <label class="ck-sit${d.sit[p.seq] ? ' sel' : ''}">Situação do equipamento<select class="ck-sit-sel">
+            <option value="">Equipamento em operação normal</option>${SITUACAO_PONTO.map(r => `<option${d.sit[p.seq] === r ? ' selected' : ''}>${esc(r)}</option>`).join('')}</select></label>
+          <button class="btn link small ck-os-item">${d.os[p.seq] ? ic('check') + 'OS aberta' : ic('mais') + 'Abrir OS'}</button>
+        </div>
+        ${d.sit[p.seq] ? `<div class="ck-sit-aviso"><b>${esc(d.sit[p.seq])}</b>As ${p.verificacoes.length} verificações deste ponto vão com esse resultado. Se quiser, explique nas observações ou tire uma foto.</div>` : htmlVerif(p)}
         <label class="ck-obs">Observações<textarea class="obs" rows="2" placeholder="Anote o que viu neste ponto (opcional)">${esc(d.coment[p.seq] || '')}</textarea></label>
         ${blocoFotos(p.seq)}
         </div>
@@ -1547,8 +1577,8 @@ function iniciarChecklist(dir) {
       </div>`).join('')}
     </div>
     <div class="ck-tempo">
-      <label for="ck-tempo">Apontamento do tempo total da rota de inspeção (h)</label>
-      <input id="ck-tempo" type="number" step="0.25" min="0" inputmode="decimal" placeholder="Ex.: 1,5">
+      <label for="ck-tempo">Apontamento do tempo total da rota de inspeção (horas:minutos)</label>
+      <input id="ck-tempo" type="text" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="Ex.: 02:15">
       <div class="ck-tempo-aviso" id="ck-tempo-aviso">Sem preenchimento, ao finalizar será apontado o tempo do cronômetro (sem as pausas).</div>
       <button class="btn primary block" id="ck-finalizar">Finalizar checklist</button>
     </div>
@@ -1578,9 +1608,9 @@ function iniciarChecklist(dir) {
     el.querySelectorAll('.check-item').forEach(box => {
       const p = pontos.find(x => String(x.seq) === box.dataset.seq); if (!p) return;
       const res = p.verificacoes.map(v => (d.itens[key(p, v)] || {}).resultado).filter(r => r !== undefined && r !== '');
-      const nok = res.includes('NOK'), feito = res.length === p.verificacoes.length;
-      box.classList.toggle('feito', feito && !nok); box.classList.toggle('nok', nok);
-      box.querySelector('.ck-st').textContent = nok ? 'Não OK' : feito ? 'Feito' : `${res.length}/${p.verificacoes.length}`;
+      const nok = res.includes('NOK'), feito = res.length === p.verificacoes.length, sit = d.sit[p.seq];
+      box.classList.toggle('feito', feito && !nok && !sit); box.classList.toggle('nok', nok && !sit); box.classList.toggle('sit', !!sit);
+      box.querySelector('.ck-st').textContent = sit || (nok ? 'Não OK' : feito ? 'Feito' : `${res.length}/${p.verificacoes.length}`);
     });
     el.querySelectorAll('.ck-etapa').forEach(box => {
       const ps = pontos.filter(p => (p.etapa || '') === box.dataset.etapa);
@@ -1635,6 +1665,16 @@ function iniciarChecklist(dir) {
         salvarDraft(); atualizarProg();
       };
     });
+    box.querySelector('.ck-sit-sel').onchange = e => {
+      const novo = e.target.value, antes = d.sit[p.seq];
+      p.verificacoes.forEach(v => {
+        const k = key(p, v);
+        if (novo) d.itens[k] = Object.assign(d.itens[k] || {}, { resultado: novo });
+        else if (d.itens[k] && d.itens[k].resultado === antes) delete d.itens[k].resultado;   // volta a ficar sem resposta
+      });
+      if (novo) d.sit[p.seq] = novo; else delete d.sit[p.seq];
+      salvarDraft(); redesenhar();
+    };
     box.querySelectorAll('.medida').forEach(i => i.oninput = () => {
       const k = key(p, i.dataset.verif);
       d.itens[k] = Object.assign(d.itens[k] || {}, { resultado: i.value });
@@ -1739,14 +1779,26 @@ function iniciarChecklist(dir) {
     pontos.forEach(p => p.verificacoes.forEach(v => { const k = key(p, v); if (!medida(v) && !(d.itens[k] || {}).resultado) d.itens[k] = Object.assign(d.itens[k] || {}, { resultado: 'OK' }); }));
     salvarDraft(); iniciarChecklist(dir);
   };
-  $('#ck-tempo').oninput = () => $('#ck-tempo-aviso').classList.toggle('hidden', $('#ck-tempo').value !== '');
+  // Tempo da rota em horas:minutos ("02:15"). Só números: os 2 últimos dígitos são os minutos ("215" -> "2:15").
+  // O app continua mandando horas decimais (realizadoH = 2,25), então a planilha não muda.
+  const hhmm = h => { const m = Math.round(h * 60); return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+  const lerHhmm = t => { const m = String(t).trim().match(/^(\d{1,2})(?::(\d{1,2}))?$/); if (!m) return NaN;
+    const min = +(m[2] || 0); return min > 59 ? NaN : Math.round((+m[1] + min / 60) * 10000) / 10000; };
+  const inTempo = $('#ck-tempo');
+  inTempo.oninput = () => {
+    const dg = inTempo.value.replace(/\D/g, '').slice(0, 4);
+    inTempo.value = dg.length > 2 ? dg.slice(0, -2) + ':' + dg.slice(-2) : dg;
+    $('#ck-tempo-aviso').classList.toggle('hidden', inTempo.value !== '');
+  };
+  inTempo.onblur = () => { const h = lerHhmm(inTempo.value); if (inTempo.value && !isNaN(h)) inTempo.value = hhmm(h); };
   $('#ck-finalizar').onclick = async () => {
     const falta = total - respondidos();
     if (falta && !confirm(`${falta} verificação(ões) sem resposta. Finalizar mesmo assim?`)) return;
     const fim = new Date();
     const calc = Math.round(tempoMs(d.tm) / 36e5 * 100) / 100;   // cronômetro, sem as pausas
-    const tempo = parseFloat($('#ck-tempo').value);
-    if (isNaN(tempo) && !confirm(`O apontamento do tempo total está vazio. Será apontado o tempo do cronômetro: ${num(calc)} h (${fmtMs(tempoMs(d.tm))}). Finalizar assim?`)) { $('#ck-tempo').focus(); return; }
+    const tempo = inTempo.value.trim() ? lerHhmm(inTempo.value) : NaN;
+    if (inTempo.value.trim() && isNaN(tempo)) { toast('Tempo inválido: use horas:minutos, ex.: 02:15'); inTempo.focus(); return; }
+    if (isNaN(tempo) && !confirm(`O apontamento do tempo total está vazio. Será apontado o tempo do cronômetro: ${hhmm(calc)} (${fmtMs(tempoMs(d.tm))}). Finalizar assim?`)) { inTempo.focus(); return; }
     const itens = [];
     const midias = [], nFotos = k => (d.fotos[k] || []).length;
     const fotosDe = (k, seq, li) => (d.fotos[k] || []).forEach(id => midias.push({ id, tipo: 'foto', mime: 'image/jpeg', seq, li }));
@@ -1758,9 +1810,41 @@ function iniciarChecklist(dir) {
     await salvarRegistro({ tipo: 'CHECKLIST', diretriz: o.diretriz, checklist: ck.nome || o.descricao,
       inicio: d.inicio, fim: fim.toISOString(), realizadoH: isNaN(tempo) ? calc : tempo, itens,
       cabecalho: textoCabecalho(), midias, qtdFotos: midias.length });
+    // Finaliza sozinho as tarefas da OS da rota que ainda estão abertas (o mesmo registro do botão "Finalizar tarefa"):
+    // horas = tempo do checklist repartido entre as tarefas pelas horas programadas (igual à tela da OS).
+    const realizado = isNaN(tempo) ? calc : tempo, ap = apontamentos();
+    const progOs = o.tarefas.reduce((s, x) => s + (x.horas || 0), 0);
+    const abertas = o.tarefas.filter(t => !(ap[chaveTarefa(o.diretriz, t.tarefa)] || {}).finalizada);
+    for (const t of abertas) {
+      const ms = Math.round(realizado * 3600000 * (progOs ? (t.horas || 0) / progOs : 1 / o.tarefas.length)), h = Math.round(ms / 36000) / 100;
+      await salvarRegistro({
+        tipo: 'TAREFA', diretriz: o.diretriz, tarefa: t.tarefa, descricao: t.descricao, situacao: 'Concluída',
+        inicio: d.inicio, fim: fim.toISOString(),
+        horasProgramadas: t.horas, horasApontadas: h, horasAcumuladas: h, msTrabalhado: ms, fonteHoras: 'checklist',
+        horasTrabalhadas: h, obs: 'Finalizada pelo checklist da rota',
+        descOs: o.descricao, objeto: o.objeto, objetoDesc: o.objetoDesc, org: t.org, dia: t.dia, dataProg: t.data
+      });
+    }
     delete S.checkDraft[dir]; salvarDraft();
-    toast('Checklist salvo');
     fecharChecklist();
+    // Aviso: a(s) tarefa(s) da rota foram finalizadas, mas apontar as horas e finalizar a ORDEM DE SERVIÇO
+    // ainda é feito na tela da OS (Minha programação).
+    const n = abertas.length;
+    abrirModal(`<div class="ck-fim">
+      <div class="ck-fim-ok">${ic('check')}Checklist salvo</div>
+      <div class="ck-fim-atencao"><b>Atenção:</b> este checklist é uma tarefa da <b>OS ${esc(o.diretriz)}</b>. A ORDEM DE SERVIÇO ainda não foi encerrada.</div>
+      <p>${n ? `${n === 1 ? 'A tarefa foi marcada como concluída' : `As ${n} tarefas foram marcadas como concluídas`} e o tempo apontado na rota (<b>${hhmm(realizado)}</b>) ficou registrado nela${n === 1 ? '' : 's'}, em Minha programação, como referência.`
+        : `As tarefas já estavam concluídas. O tempo apontado na rota foi <b>${hhmm(realizado)}</b>.`}</p>
+      <p style="margin-bottom:4px">Ainda falta fechar a ORDEM DE SERVIÇO:</p>
+      <ol>
+        <li>Preencher o Apontamento de Horas da OS (hora inicial e hora final);</li>
+        <li>Tocar em Finalizar OS.</li>
+      </ol>
+      <button class="btn primary block" id="ck-fim-ir">Ir para a OS ${esc(o.diretriz)}</button>
+      <button class="btn light block" id="ck-fim-depois" style="margin-top:8px">Fazer depois</button>
+    </div>`);
+    $('#ck-fim-ir').onclick = () => { fecharModal(); mostrarView('programacao'); abrirTarefas(dir); };
+    $('#ck-fim-depois').onclick = () => fecharModal();
   };
   atualizarProg();
   window.scrollTo(0, 0);
