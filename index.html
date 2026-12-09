@@ -424,6 +424,15 @@ main { max-width: 760px; margin-right: auto; padding: 14px 16px 40px; }
 .user-list { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
 .user-list button { text-align: left; }
 
+.conf { position: fixed; inset: 0; z-index: 55; background: rgba(6,22,48,.6); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.conf-card { width: 100%; max-width: 420px; background: #fff; border-radius: 14px; padding: 18px 16px 14px; box-shadow: 0 12px 40px rgba(6,22,48,.35); }
+.conf-tit { font-size: 18px; font-weight: 800; color: var(--navy-800); line-height: 1.25; }
+.conf-dest { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: #f1f5fa; border: 1px solid var(--line); font-size: 14px; line-height: 1.45; color: var(--text); }
+.conf-txt { margin-top: 8px; font-size: 14px; line-height: 1.4; color: var(--muted); }
+.conf-aviso { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: #fff6e5; border: 1px solid #f1d9a8; color: #7a4f06; font-size: 13px; line-height: 1.4; }
+.conf-bts { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.3fr); gap: 8px; margin-top: 16px; }
+.conf-bts .btn { min-height: 44px; text-align: center; }
+.conf-bts .btn.light { border: 1px solid #b9c6d8; }
 .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 60; background: var(--navy-900); color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 14px; max-width: calc(100% - 32px); }
 /* Início: quadrados de atalho */
 .ola { margin: 4px 0 14px; font-size: 18px; color: var(--navy-800); }
@@ -761,6 +770,31 @@ const num = n => (Math.round(n * 100) / 100).toLocaleString('pt-BR');
 function toast(msg) {
   const t = $('#toast'); t.textContent = msg; t.classList.remove('hidden');
   clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.add('hidden'), 2600);
+}
+// Janela de confirmação do próprio app (o confirm() do navegador mostra "fabielmachula.github.io diz" e fica feio).
+// Fica por cima da tela da OS / checklist. Devolve uma Promise: true = confirmou, false = voltou.
+// Uso: if (!await confirmar({ titulo, texto, destaque, aviso, ok: 'Finalizar', cancelar: 'Voltar', tipo: 'go' | 'perigo' })) return;
+function confirmar(op) {
+  return new Promise(resolve => {
+    const box = document.createElement('div');
+    box.className = 'conf'; box.setAttribute('role', 'alertdialog'); box.setAttribute('aria-modal', 'true');
+    box.innerHTML = `<div class="conf-card">
+      <div class="conf-tit">${esc(op.titulo)}</div>
+      ${op.destaque ? `<div class="conf-dest">${op.destaque}</div>` : ''}
+      ${op.texto ? `<div class="conf-txt">${op.texto}</div>` : ''}
+      ${op.aviso ? `<div class="conf-aviso">${op.aviso}</div>` : ''}
+      <div class="conf-bts">
+        <button class="btn light" type="button" data-r="0">${esc(op.cancelar || 'Voltar')}</button>
+        <button class="btn ${op.tipo === 'perigo' ? 'stop' : op.tipo === 'go' ? 'go' : 'primary'}" type="button" data-r="1">${esc(op.ok || 'Confirmar')}</button>
+      </div></div>`;
+    const fim = r => { document.removeEventListener('keydown', tecla, true); box.remove(); resolve(r); };
+    const tecla = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); fim(false); } };
+    box.querySelectorAll('[data-r]').forEach(b => b.onclick = () => fim(b.dataset.r === '1'));
+    box.onclick = e => { if (e.target === box) fim(false); };
+    document.addEventListener('keydown', tecla, true);
+    document.body.appendChild(box);
+    box.querySelector('[data-r="1"]').focus();
+  });
 }
 function abrirModal(html) { $('#modal-body').innerHTML = html; $('#modal').classList.remove('hidden'); }
 function fecharModal(forcar) {
@@ -1353,7 +1387,9 @@ function abrirTarefas(dir) {
     if (!pr.hf) { ap.querySelector('.hf').focus(); return toast('Preencha a hora final da tarefa.'); }
     if (!pr.h) { ap.querySelector('.hf').focus(); return toast('A hora final precisa ser diferente da inicial.'); }
     // Confirmação: depois de finalizada, a tarefa fica travada no app e qualquer correção é feita direto no IFS (ERP)
-    if (!confirm(`Finalizar a tarefa ${t.tarefa}?\n\nApontamento: ${dataHm(pr.ini)} às ${dataHm(pr.fim, pr.fim.toDateString() === pr.ini.toDateString())} (${num(pr.h)} h)\n\nAtenção: depois de finalizada, a tarefa não pode mais ser alterada no aplicativo. Qualquer correção só poderá ser feita direto no IFS.`)) return;
+    if (!await confirmar({ titulo: `Finalizar a tarefa ${t.tarefa}?`, tipo: 'go', ok: 'Finalizar tarefa',
+      destaque: `${esc(t.descricao)}<br>Apontamento: <b>${dataHm(pr.ini)}</b> às <b>${dataHm(pr.fim, pr.fim.toDateString() === pr.ini.toDateString())}</b> · <b>${num(pr.h)} h</b>`,
+      aviso: '<b>Atenção:</b> depois de finalizada, a tarefa não pode mais ser alterada no aplicativo. Qualquer correção só poderá ser feita direto no IFS.' })) return;
     // Horas trabalhadas (referência): cronômetro da OS desde a tarefa anterior, ou a parte da rota feita
     const hx = horasAuto(t), ms = hx ? Math.round(hx.ms) : null;
     await salvarRegistro({
@@ -1699,8 +1735,8 @@ function iniciarChecklist(dir) {
       : `<button class="btn go block" id="ck-marcar-fim" type="button">${ic('stop')}Marcar fim da rota</button>
          <div class="hint">Toque ao terminar de percorrer a rota. Sem marcar, o fim é a hora em que finalizar o checklist.</div>`;
     const bi = $('#ck-marcar-ini');
-    if (bi) bi.onclick = () => {
-      if (!confirm('Marcar o início da rota agora? O cronômetro volta a zero.')) return;
+    if (bi) bi.onclick = async () => {
+      if (!await confirmar({ titulo: 'Marcar o início da rota agora?', texto: 'O cronômetro do checklist volta a zero.', ok: 'Marcar início' })) return;
       const t = new Date().toISOString();
       d.inicio = t; d.tm = { inicio: t, acumulado: 0, rodando: t };
       salvarDraft(); desenharTimer(); desenharMarcas(); toast('Início da rota marcado: ' + hm(t));
@@ -1794,8 +1830,8 @@ function iniciarChecklist(dir) {
   el.querySelectorAll('.ck-extra').forEach(box => {
     const x = d.extras.find(e => e.k === box.dataset.k);
     box.querySelector('.ck-extra-os').onclick = () => abrirCriarOs({ diretriz: o.diretriz, objeto: x.id, ponto: x.k, voltar: dir, texto: x.nota });
-    box.querySelector('.ck-extra-del').onclick = () => {
-      if (!confirm(`Excluir a anotação de ${x.id}?`)) return;
+    box.querySelector('.ck-extra-del').onclick = async () => {
+      if (!await confirmar({ titulo: 'Excluir a anotação?', destaque: `${esc(x.id)}${x.nota ? '<br>' + esc(x.nota) : ''}`, ok: 'Excluir', tipo: 'perigo' })) return;
       (d.fotos[x.k] || []).forEach(id => Store.del('midia:' + id)); delete d.fotos[x.k];
       d.extras = d.extras.filter(e => e !== x); salvarDraft(); redesenhar();
     };
@@ -1808,7 +1844,7 @@ function iniciarChecklist(dir) {
       const m = await Store.get('midia:' + b.dataset.foto);
       if (m && m.blob) b.querySelector('img').src = URL.createObjectURL(m.blob); else b.classList.add('perdida');
       b.onclick = async () => {
-        if (!confirm('Excluir esta foto?')) return;
+        if (!await confirmar({ titulo: 'Excluir esta foto?', texto: 'A foto sai do aparelho e não vai para a pasta do checklist.', ok: 'Excluir', tipo: 'perigo' })) return;
         d.fotos[k] = (d.fotos[k] || []).filter(id => id !== b.dataset.foto);
         if (!d.fotos[k].length) delete d.fotos[k];
         await Store.del('midia:' + b.dataset.foto); salvarDraft(); redesenhar();
@@ -1877,12 +1913,14 @@ function iniciarChecklist(dir) {
   desenharMarcas();
   $('#ck-finalizar').onclick = async () => {
     const falta = total - respondidos();
-    if (falta && !confirm(`${falta} verificação(ões) sem resposta. Finalizar mesmo assim?`)) return;
+    if (falta && !await confirmar({ titulo: 'Finalizar o checklist?', destaque: `<b>${falta}</b> ${falta === 1 ? 'verificação está' : 'verificações estão'} sem resposta.`,
+      texto: 'Elas vão para a planilha como "sem resposta".', ok: 'Finalizar mesmo assim', cancelar: 'Voltar e responder' })) return;
     const fim = d.fim ? new Date(d.fim) : new Date();
     const calc = Math.round(tempoMs(d.tm) / 36e5 * 100) / 100;   // cronômetro, sem as pausas
     const tempo = inTempo.value.trim() ? lerHhmm(inTempo.value) : NaN;
     if (inTempo.value.trim() && isNaN(tempo)) { toast('Tempo inválido: use horas:minutos, ex.: 02:15'); inTempo.focus(); return; }
-    if (isNaN(tempo) && !confirm(`O apontamento do tempo total está vazio. Será apontado o tempo do cronômetro: ${hhmm(calc)} (${fmtMs(tempoMs(d.tm))}). Finalizar assim?`)) { inTempo.focus(); return; }
+    if (isNaN(tempo) && !await confirmar({ titulo: 'Tempo total da rota vazio', destaque: `Será apontado o tempo do cronômetro: <b>${hhmm(calc)}</b>`,
+      texto: `Cronômetro sem as pausas: ${fmtMs(tempoMs(d.tm))}.`, ok: 'Finalizar assim', cancelar: 'Preencher o tempo' })) { inTempo.focus(); return; }
     const itens = [];
     const midias = [], nFotos = k => (d.fotos[k] || []).length;
     const fotosDe = (k, seq, li) => (d.fotos[k] || []).forEach(id => midias.push({ id, tipo: 'foto', mime: 'image/jpeg', seq, li }));
