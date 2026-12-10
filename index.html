@@ -450,6 +450,48 @@ main { max-width: 760px; margin-right: auto; padding: 14px 16px 40px; }
 .tile-s { font-size: 11px; line-height: 1.25; color: var(--muted, #5b6b80); min-height: 1em; }
 .tile:active { background: var(--navy-800); color: #fff; }
 .tile:active .ic, .tile:active .tile-s { color: #fff; }
+/* Histórico (app 2.5) */
+.hist-kpis { grid-template-columns: repeat(3, minmax(0,1fr)); }
+.hist-kpi { border: 2px solid transparent; text-align: left; cursor: pointer; font: inherit; min-width: 0; }
+.hist-kpi .v { font-size: 22px; overflow-wrap: anywhere; }
+.hist-kpi.sel { border-color: var(--navy-600); box-shadow: 0 1px 3px rgba(10,34,64,.12); }
+.hist-dia { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 6px 2px -2px;
+  font-size: 13px; color: var(--muted); }
+.hist-dia span::first-letter { text-transform: uppercase; }
+.hist-dia b { color: var(--navy-800); }
+.hist-topo { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 4px; }
+.hist-topo b:first-child { min-width: 0; overflow-wrap: anywhere; }
+.hist-h { white-space: nowrap; color: var(--navy-800); }
+.hist-topo b.hist-cod { flex: none; white-space: nowrap; }
+.hist-topo .tag { text-align: right; }
+.hist-item .meta { margin-top: 6px; }
+.hist-item .meta span:not(.tag) + span:not(.tag)::before { content: "· "; }
+.hist-ifs { font-size: 13px; color: var(--ok); margin: 2px 0; }
+@media (max-width: 420px) { .hist-kpi { padding: 10px; } .hist-kpi .v { font-size: 18px; } }
+/* Histórico: uma cor por tipo (tarefas = azul, finalizadas = verde, criadas = roxo) */
+.hist-cab h2 { margin: 0 0 4px; font-size: 18px; color: var(--navy-800); }
+.hist-cab .hint { margin: 0 0 12px; }
+.hist-kpi { --hc: var(--navy-600); --hb: #fff; border-top: 5px solid var(--hc); }
+.hk-tarefas { --hc: #1565c0; --hb: #e3f0ff; }
+.hk-finalizadas { --hc: #1f9d55; --hb: #dff3e7; }
+.hk-criadas { --hc: #6a3fc8; --hb: #ece8fb; }
+.hist-kpi .v { color: var(--hc); }
+.hist-kpi.sel { background: var(--hb); border-color: var(--hc); }
+.hist-lista { --hc: var(--navy-600); --hb: #fff; }
+.hl-tarefas { --hc: #1565c0; --hb: #e3f0ff; }
+.hl-finalizadas { --hc: #1f9d55; --hb: #dff3e7; }
+.hl-criadas { --hc: #6a3fc8; --hb: #ece8fb; }
+.hist-sec { background: var(--hc); color: #fff; font-weight: 700; font-size: 14px; padding: 8px 12px; border-radius: 8px; }
+.hist-item { border-left: 5px solid var(--hc); }
+.hist-dia { background: var(--hb); padding: 6px 10px; border-radius: 8px; margin: 4px 0 0; }
+.hist-dia b, .hist-h { color: var(--hc); }
+/* Situação da OS no canto direito do cartão da programação */
+.os-cab { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.os-cab .os-num { min-width: 0; }
+.os-sit { flex: none; border-radius: 999px; padding: 3px 10px; font-size: 11.5px; font-weight: 700; white-space: nowrap; border: 1px solid transparent; }
+.os-sit.nao { background: #eef1f5; color: #5b6778; border-color: #d5dbe3; }
+.os-sit.and { background: #ffc400; color: #3d2a00; border-color: #e0a800; box-shadow: 0 0 0 2px rgba(255,196,0,.35); }
+.os-sit.fin { background: var(--ok); color: #fff; }
 </style>
 
 </head>
@@ -477,6 +519,7 @@ main { max-width: 760px; margin-right: auto; padding: 14px 16px 40px; }
     <button class="tab" data-view="rotas"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="6" r="2.2"/><path d="M8.2 18H16a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h7.8"/></svg><span>Minhas rotas</span></button>
     <button class="tab" data-view="criar-os"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3.5H6.5a1 1 0 0 0-1 1v15a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V8z"/><path d="M14 3.5V8h4.5M12 11v6M9 14h6"/></svg><span>Criar OS</span></button>
     <button class="tab" data-view="indicadores"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M7 20v-6M12 20V8M17 20v-9"/></svg><span>Indicadores</span></button>
+    <button class="tab" data-view="historico"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"/><path d="M3.5 4v4.5H8"/><path d="M12 7.5V12l3 2"/></svg><span>Histórico</span></button>
   </nav>
 
   <div id="offline-banner" class="banner hidden">Sem sinal — os registros ficam salvos no aparelho e serão enviados quando a conexão voltar. Não feche esta página.</div>
@@ -581,6 +624,25 @@ main { max-width: 760px; margin-right: auto; padding: 14px 16px 40px; }
         <div class="legend"><span class="sw plan"></span>Programado <span class="sw real"></span>Apontado</div>
       </div>
       <p class="hint center">Painel provisório: os indicadores definitivos serão definidos depois.</p>
+    </section>
+
+    <!-- 5. Histórico (lido das abas de retorno da planilha) -->
+    <section id="view-historico" class="view">
+      <div class="hist-cab">
+        <h2>Histórico no aplicativo</h2>
+        <p class="hint">Só o que foi registrado pelo Sama Mobile: horas apontadas nas tarefas, OS finalizadas e OS criadas no app. O que foi lançado direto no IFS não aparece aqui.</p>
+      </div>
+      <div class="toolbar">
+        <select id="hist-periodo">
+          <option value="7">Últimos 7 dias</option>
+          <option value="30" selected>Últimos 30 dias</option>
+          <option value="120">Últimos 120 dias</option>
+        </select>
+        <button type="button" id="hist-atualizar" class="btn ghost">Atualizar</button>
+      </div>
+      <div class="kpis hist-kpis" id="hist-kpis"></div>
+      <div id="hist-lista" class="list"></div>
+      <p class="hint center" id="hist-info"></p>
     </section>
   </main>
 
@@ -718,6 +780,12 @@ const DemoApi = {
     const p = d.executantes.find(x => String(x.matricula) === String(auth && auth.matricula)) || {};
     return Object.assign({}, d, { executantes: [], executante: p.apelido, matricula: p.matricula, geradoEm: new Date().toISOString() });
   },
+  async getHistorico() {
+    await wait(300);
+    if (!navigator.onLine) throw new Error('offline');
+    const h = window.DEMO_DATA.historico || {};
+    return { geradoEm: new Date().toISOString(), dias: 120, tarefas: h.tarefas || [], finalizadas: h.finalizadas || [], criadas: h.criadas || [] };
+  },
   async getAtivos() {
     await wait(200);
     return { versao: 'demo', itens: (window.DEMO_DATA.objetos || []).map(([c, d]) => [c, d, '']) };
@@ -742,6 +810,8 @@ const S = {
   timers: {},          // cronômetro por OS em andamento: { diretriz: { inicio } }
   checkAtual: null,    // diretriz do checklist aberto
   osRetorno: null,     // voltar ao checklist depois de criar OS
+  hist: null,          // histórico lido das abas de retorno (getHistorico), guardado no aparelho
+  histAba: 'tarefas',  // lista aberta no Histórico: tarefas | finalizadas | criadas
   sincronizando: false
 };
 
@@ -818,6 +888,7 @@ async function iniciar() {
   if (!S.auth || !S.executante) return telaLogin();
   if (await Store.get('trocarSenha')) return telaTrocarSenha();
   S.boot = await Store.get('boot:' + S.executante.matricula);
+  S.hist = await Store.get('hist:' + S.executante.matricula);
   renderTudo();
   atualizarDados(); // busca versão nova em segundo plano, se tiver sinal
   sincronizar();
@@ -914,6 +985,7 @@ async function abrirApp_() {
   $('#modal-close').classList.remove('hidden');
   fecharModal(true);
   S.boot = await Store.get('boot:' + S.executante.matricula);
+  S.hist = await Store.get('hist:' + S.executante.matricula);
   renderTudo();
   await atualizarDados(true);
   sincronizar();
@@ -961,6 +1033,7 @@ async function atualizarDados(avisar) {
     return;
   }
   atualizarAtivos();
+  atualizarHistorico();
 }
 
 // Árvore de ativos: só baixa quando a versão na planilha muda (é grande, ~10 mil objetos)
@@ -1101,6 +1174,8 @@ function ligarEventos() {
   window.addEventListener('offline', atualizarRede);
   $('#filtro-dia').onchange = renderProgramacao;
   $('#busca-prog').oninput = renderProgramacao;
+  $('#hist-periodo').onchange = renderHistorico;
+  $('#hist-atualizar').onclick = () => navigator.onLine ? atualizarHistorico(true) : toast('Sem sinal: mostrando o último histórico baixado');
   ligarFormOs();
 }
 
@@ -1109,6 +1184,7 @@ function mostrarView(v) {
   document.querySelectorAll('.view').forEach(s => s.classList.toggle('active', s.id === 'view-' + v));
   if (v === 'indicadores') renderIndicadores();
   if (v === 'inicio') renderInicio();
+  if (v === 'historico') { renderHistorico(); atualizarHistorico(); }
   if (v === 'programacao' && S.boot) renderProgramacao(); // atualiza "Abrir/Continuar checklist da rota"
   window.scrollTo(0, 0);
 }
@@ -1124,6 +1200,7 @@ function renderTudo() {
   renderOsCriadas();
   renderIndicadores();
   renderInicio();
+  renderHistorico();
 }
 
 // Início: saudação e um resumo em cada quadrado
@@ -1202,14 +1279,13 @@ function renderProgramacao() {
     const fin = osFinalizada(o.diretriz);
     const horas = o.tarefas.reduce((s, t) => s + t.horas, 0);
     const dias = [...new Set(o.tarefas.map(t => t.dia).filter(Boolean))].map(d => d.slice(0, 3)).join(', ');
-    const tp = tipoOs(o);
+    const tp = tipoOs(o), st = situacaoOs(o, feitas, fin, ckFeitos);
     return `<div class="os-card ${tp.cls} ${fin || feitas === o.tarefas.length ? 'done' : ''}" data-dir="${esc(o.diretriz)}">
-      <div class="os-num">OS ${esc(o.diretriz)}</div>
+      <div class="os-cab"><div class="os-num">OS ${esc(o.diretriz)}</div><span class="os-sit ${st.cls}">${st.nome}</span></div>
       <div class="os-desc">${esc(o.descricao)}</div>
       <div class="meta">
         <span class="tag ${tp.cls}">${tp.nome}</span>
         ${o.rota ? '<span class="tag rota">Rota de inspeção</span>' : ''}
-        ${fin ? '<span class="tag ok">' + ic('check') + 'OS finalizada</span>' : ''}
         <span class="tag ${feitas === o.tarefas.length ? 'ok' : ''}">${feitas}/${o.tarefas.length} tarefas</span>
         <span>${num(horas)} h</span>${dias ? `<span>· ${esc(dias)}</span>` : ''}
         ${o.semDia ? '<span class="tag pend">Sem data</span>' : ''}
@@ -1220,6 +1296,15 @@ function renderProgramacao() {
   }).join('');
   el.querySelectorAll('.os-card').forEach(c => c.onclick = () => abrirTarefas(c.dataset.dir));
   el.querySelectorAll('.btn-ck-rota').forEach(b => b.onclick = ev => { ev.stopPropagation(); abrirChecklistRota(b.dataset.dir); });
+}
+
+// Situação da OS no canto do cartão da programação (vem dos registros do aparelho):
+// OS finalizada > Em andamento (alguma tarefa finalizada, cronômetro ou checklist começado; inclui todas as
+// tarefas finalizadas faltando o Finalizar OS) > Não iniciada.
+function situacaoOs(o, feitas, fin, ckFeitos) {
+  if (fin) return { nome: 'OS finalizada', cls: 'fin' };
+  if (feitas || S.timers[o.diretriz] || S.checkDraft[o.diretriz] || (ckFeitos || {})[o.diretriz]) return { nome: 'Em andamento', cls: 'and' };
+  return { nome: 'Não iniciada', cls: 'nao' };
 }
 
 // Plano = OS com número na coluna O (PLANOS) da Programação; Rotina = sem plano.
@@ -2230,9 +2315,11 @@ function renderOsCriadas() {
   if (!os.length) { el.innerHTML = '<div class="empty">Nenhuma OS criada neste aparelho.</div>'; return; }
   el.innerHTML = os.map(r => {
     const novo = 'osOrigem' in r, origem = novo ? r.osOrigem : r.diretriz; // versões antigas: diretriz = OS de origem
+    const ifs = histCriadaPorId()[r.id];
     return `<div class="card">
     <div class="row" style="justify-content:space-between"><b>${esc(r.idObjeto)}</b>
       <span class="tag ${r.sincronizado ? 'ok' : 'pend'}">${r.sincronizado ? 'Enviada' : 'Aguardando sinal'}</span></div>
+    ${ifs && ifs.osIfs ? `<div class="hist-ifs">OS IFS <b>${esc(ifs.osIfs)}</b>${ifs.statusIfs ? ' · ' + esc(ifs.statusIfs) : ''}</div>` : ''}
     ${novo && r.diretriz ? `<div><b>${esc(r.diretriz)}</b></div>` : ''}
     <div>${esc(r.descricao)}</div>
     <div class="meta">${r.orgManut ? esc(r.orgManut) + ' · ' : ''}${r.prioridade ? 'Prioridade ' + esc(r.prioridade) + ' · ' : ''}${esc(r.descoberta)} · Sintoma ${esc(r.sintoma)}${origem ? ' · origem OS ' + esc(origem) : ''}${r.temAudio ? ' · áudio' : ''}${r.qtdFotos ? ' · ' + r.qtdFotos + (r.qtdFotos > 1 ? ' fotos' : ' foto') : ''}${r.qtdVideos ? ' · ' + r.qtdVideos + (r.qtdVideos > 1 ? ' vídeos' : ' vídeo') : ''} · ${new Date(r.criadoEm).toLocaleString('pt-BR')}</div>
@@ -2287,6 +2374,100 @@ function renderIndicadores() {
       <div class="track"><div class="plan" style="width:${porDia[d].p / max * 100}%"></div><div class="real" style="width:${porDia[d].a / max * 100}%"></div></div>
       <span>${num(porDia[d].a)} / ${num(porDia[d].p)} h</span></div>`).join('')
     : '<div class="empty">Sem dados.</div>';
+}
+
+// ---------------- 5. Histórico ----------------
+// Lido das abas de retorno da planilha (getHistorico no Code.gs), então vale em qualquer aparelho.
+// O que ainda não chegou na planilha aparece a partir dos registros do aparelho, com a etiqueta "Aguardando envio".
+async function atualizarHistorico(avisar) {
+  if (!navigator.onLine || !S.executante || atualizarHistorico._rodando) return;
+  atualizarHistorico._rodando = true;
+  try {
+    S.hist = await Api.call('getHistorico');
+    await Store.set('hist:' + S.executante.matricula, S.hist);
+    renderHistorico(); renderOsCriadas();
+    if (avisar) toast('Histórico atualizado');
+  } catch (e) {
+    if (avisar && !e.sessao) toast('Não foi possível atualizar o histórico');
+  } finally { atualizarHistorico._rodando = false; }
+}
+function histCriadaPorId() {
+  const m = {}; ((S.hist && S.hist.criadas) || []).forEach(c => { m[c.id] = c; }); return m;
+}
+// Junta o que veio da planilha com os registros do aparelho que ainda não aparecem lá
+function dadosHistorico() {
+  const h = Object.assign({ tarefas: [], finalizadas: [], criadas: [] }, S.hist || {});
+  const ids = new Set([...h.tarefas, ...h.finalizadas, ...h.criadas].map(x => x.id));
+  const loc = S.registros.filter(r => !ids.has(r.id));
+  const t = v => v ? new Date(v).getTime() : 0;
+  const fmt = v => v ? new Date(v).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+  const pend = r => r.sincronizado ? 'enviado' : 'pendente';
+  const tarefas = h.tarefas.concat(loc.filter(r => r.tipo === 'TAREFA' && r.situacao === 'Concluída').map(r => ({
+    t: t(r.inicio) || t(r.criadoEm), id: r.id, diretriz: r.diretriz, descOs: r.descOs, tarefa: r.tarefa, descTarefa: r.descricao,
+    situacao: r.situacao, horas: r.horasApontadas || 0, horasProg: r.horasProgramadas || 0, inicio: fmt(r.inicio), fim: fmt(r.fim), local: pend(r) })));
+  const finalizadas = h.finalizadas.concat(loc.filter(r => r.tipo === 'APONTAMENTO' && r.finalizada).map(r => ({
+    t: t(r.criadoEm), id: r.id, diretriz: r.diretriz, descOs: r.descOs, situacao: 'Finalizada',
+    horas: r.horasApontadas || 0, horasProg: r.horasProgramadas || 0, local: pend(r) })));
+  const criadas = h.criadas.concat(loc.filter(r => r.tipo === 'OS').map(r => ({
+    t: t(r.criadoEm), id: r.id, diretriz: r.diretriz, idObjeto: r.idObjeto, objetoDesc: r.objetoDesc, prioridade: r.prioridade,
+    osIfs: '', statusIfs: '', local: pend(r) })));
+  const ord = l => l.sort((a, b) => b.t - a.t);
+  return { tarefas: ord(tarefas), finalizadas: ord(finalizadas), criadas: ord(criadas) };
+}
+function renderHistorico() {
+  const el = $('#hist-lista'); if (!el) return;
+  const dias = +$('#hist-periodo').value || 30;
+  const desde = new Date(); desde.setHours(0, 0, 0, 0); desde.setDate(desde.getDate() - dias + 1);
+  const d = dadosHistorico(), noPeriodo = l => l.filter(x => x.t >= desde.getTime());
+  const tar = noPeriodo(d.tarefas), fin = noPeriodo(d.finalizadas), cri = noPeriodo(d.criadas);
+  const hTar = tar.reduce((s, x) => s + (x.horas || 0), 0);
+  const lancadas = cri.filter(x => x.osIfs).length;
+  const kpi = (aba, v, l, sub) => `<button type="button" class="kpi hist-kpi hk-${aba}${S.histAba === aba ? ' sel' : ''}" data-aba="${aba}">
+      <div class="v">${v}</div><div class="l">${l}</div>${sub ? `<div class="hint">${sub}</div>` : ''}</button>`;
+  $('#hist-kpis').innerHTML =
+    kpi('tarefas', num(hTar) + ' h', 'Horas apontadas nas tarefas pelo app', `${tar.length} tarefa${tar.length === 1 ? '' : 's'}`) +
+    kpi('finalizadas', fin.length, 'OS finalizadas pelo app', '') +
+    kpi('criadas', cri.length, 'OS criadas pelo app', cri.length ? `${lancadas} lançada${lancadas === 1 ? '' : 's'} no IFS` : '');
+  $('#hist-kpis').querySelectorAll('.hist-kpi').forEach(b => b.onclick = () => { S.histAba = b.dataset.aba; renderHistorico(); });
+
+  const tagLocal = x => x.local === 'pendente' ? '<span class="tag pend">Aguardando envio</span>'
+    : x.local ? '<span class="tag">Enviado</span>' : '';
+  const dia = ms => new Date(ms).toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: '2-digit' });
+  const vazio = t => `<div class="empty">${t}</div>`;
+  const titulos = { tarefas: 'Tarefas apontadas pelo aplicativo', finalizadas: 'OS finalizadas pelo aplicativo', criadas: 'OS criadas pelo aplicativo' };
+  let html = '';
+  if (S.histAba === 'tarefas') {
+    // Agrupado por dia, com o total apontado no dia
+    const grupos = {};
+    tar.forEach(x => { const k = new Date(x.t).toDateString(); (grupos[k] = grupos[k] || []).push(x); });
+    html = Object.keys(grupos).map(k => {
+      const l = grupos[k], tot = l.reduce((s, x) => s + (x.horas || 0), 0);
+      return `<div class="hist-dia"><span>${esc(dia(l[0].t))}</span><b>${num(tot)} h</b></div>` + l.map(x => `<div class="card hist-item">
+        <div class="hist-topo"><b>OS ${esc(x.diretriz)} · Tarefa ${esc(x.tarefa)}</b><b class="hist-h">${num(x.horas)} h</b></div>
+        <div>${esc(x.descTarefa || x.descOs)}</div>
+        <div class="meta">${x.inicio ? '<span>' + esc(x.inicio) + (x.fim ? ' a ' + esc(x.fim) : '') + '</span>' : ''}${x.horasProg ? '<span>Programadas ' + num(x.horasProg) + ' h</span>' : ''}${x.situacao && x.situacao !== 'Concluída' ? '<span>' + esc(x.situacao) + '</span>' : ''}${tagLocal(x)}</div>
+      </div>`).join('');
+    }).join('') || vazio('Nenhuma tarefa apontada no período.');
+  } else if (S.histAba === 'finalizadas') {
+    html = fin.map(x => `<div class="card hist-item">
+      <div class="hist-topo"><b>OS ${esc(x.diretriz)}</b><b class="hist-h">${num(x.horas)} h</b></div>
+      <div>${esc(x.descOs)}</div>
+      <div class="meta"><span>Finalizada em ${esc(new Date(x.t).toLocaleDateString('pt-BR'))}</span>${x.horasProg ? '<span>Programadas ' + num(x.horasProg) + ' h</span>' : ''}${x.situacao && x.situacao !== 'Finalizada' ? '<span>' + esc(x.situacao) + '</span>' : ''}${tagLocal(x)}</div>
+    </div>`).join('') || vazio('Nenhuma OS finalizada no período.');
+  } else {
+    html = cri.map(x => `<div class="card hist-item">
+      <div class="hist-topo"><b class="hist-cod">${esc(x.idObjeto)}</b>
+        ${x.osIfs ? `<span class="tag ok">OS IFS ${esc(x.osIfs)}</span>` : x.local === 'pendente' ? tagLocal(x) : '<span class="tag pend">Aguardando lançamento no IFS</span>'}</div>
+      ${x.diretriz ? `<div><b>${esc(x.diretriz)}</b></div>` : ''}
+      ${x.objetoDesc ? `<div>${esc(x.objetoDesc)}</div>` : ''}
+      <div class="meta"><span>${esc(new Date(x.t).toLocaleDateString('pt-BR'))}</span>${x.prioridade ? '<span>Prioridade ' + esc(x.prioridade) + '</span>' : ''}${x.statusIfs ? '<span>Status IFS: ' + esc(x.statusIfs) + '</span>' : ''}</div>
+    </div>`).join('') || vazio('Nenhuma OS criada no período.');
+  }
+  el.className = 'list hist-lista hl-' + S.histAba;
+  el.innerHTML = `<div class="hist-sec">${esc(titulos[S.histAba])}</div>` + html;
+  $('#hist-info').textContent = S.hist && S.hist.geradoEm
+    ? 'Dados da planilha de ' + new Date(S.hist.geradoEm).toLocaleString('pt-BR') + (navigator.onLine ? '' : ' (sem sinal)')
+    : navigator.onLine ? 'Buscando o histórico na planilha…' : 'Sem sinal: o histórico aparece quando houver conexão.';
 }
 
 iniciar();
