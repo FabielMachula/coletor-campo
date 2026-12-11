@@ -437,13 +437,8 @@ main { max-width: 760px; margin-right: auto; padding: 14px 16px 40px; }
 /* Início: quadrados de atalho */
 .ola { margin: 4px 0 14px; font-size: 18px; color: var(--navy-800); }
 .tiles { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }
-@media (min-width: 760px) { .tiles { grid-template-columns: repeat(5, minmax(0,1fr)); gap: 14px; } }
+@media (min-width: 760px) { .tiles { grid-template-columns: repeat(4, minmax(0,1fr)); gap: 14px; } }
 .tile-txt { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-/* No celular (2 colunas) o 5º quadrado, Histórico, ocupa a linha inteira, com o ícone ao lado do texto */
-@media (max-width: 759px) {
-  .tile.tile-hist { grid-column: 1 / -1; aspect-ratio: auto; flex-direction: row; gap: 14px; padding: 16px; }
-  .tile.tile-hist .tile-txt { align-items: flex-start; text-align: left; gap: 4px; }
-}
 .tile {
   aspect-ratio: 1; border: 0; border-radius: var(--radius); background: #fff; color: var(--navy-800); cursor: pointer;
   box-shadow: 0 1px 3px rgba(10,34,64,.1); padding: 10px 8px;
@@ -457,7 +452,6 @@ main { max-width: 760px; margin-right: auto; padding: 14px 16px 40px; }
 .tile:active { background: var(--navy-800); color: #fff; }
 .tile:active .ic, .tile:active .tile-s { color: #fff; }
 /* Histórico (app 2.5) */
-.hist-kpis { grid-template-columns: repeat(3, minmax(0,1fr)); }
 .hist-kpi { border: 2px solid transparent; text-align: left; cursor: pointer; font: inherit; min-width: 0; }
 .hist-kpi .v { font-size: 22px; overflow-wrap: anywhere; }
 .hist-kpi.sel { border-color: var(--navy-600); box-shadow: 0 1px 3px rgba(10,34,64,.12); }
@@ -504,10 +498,6 @@ main { max-width: 760px; margin-right: auto; padding: 14px 16px 40px; }
 .hist-sem > b { color: var(--hc); white-space: nowrap; font-size: 15px; }
 .hist-sem span { min-width: 0; }
 .hist-sec + .hist-sem { margin-top: 0; }
-/* Histórico: 4º quadrado, tarefas não apontadas (vermelho) */
-.hist-kpis { grid-template-columns: repeat(4, minmax(0,1fr)); }
-@media (max-width: 560px) { .hist-kpis { grid-template-columns: repeat(2, minmax(0,1fr)); } }
-.hk-nao, .hl-nao { --hc: #c62828; --hb: #fdecea; }
 </style>
 
 </head>
@@ -550,7 +540,6 @@ main { max-width: 760px; margin-right: auto; padding: 14px 16px 40px; }
         <button type="button" class="tile" data-ir="criar-os"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3.5H6.5a1 1 0 0 0-1 1v15a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V8z"/><path d="M14 3.5V8h4.5M12 11v6M9 14h6"/></svg><span class="tile-t">Criar OS</span><span class="tile-s" id="tile-os"></span></button>
         <button type="button" class="tile" data-ir="rotas"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="6" r="2.2"/><path d="M8.2 18H16a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h7.8"/></svg><span class="tile-t">Minhas rotas</span><span class="tile-s" id="tile-rotas"></span></button>
         <button type="button" class="tile" data-ir="indicadores"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M7 20v-6M12 20V8M17 20v-9"/></svg><span class="tile-t">Indicadores</span><span class="tile-s" id="tile-ind"></span></button>
-        <button type="button" class="tile tile-hist" data-ir="historico"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"/><path d="M3.5 4v4.5H8"/><path d="M12 7.5V12l3 2"/></svg><span class="tile-txt"><span class="tile-t">Histórico</span><span class="tile-s" id="tile-hist"></span></span></button>
       </div>
     </section>
 
@@ -643,11 +632,11 @@ main { max-width: 760px; margin-right: auto; padding: 14px 16px 40px; }
       <p class="hint center">Painel provisório: os indicadores definitivos serão definidos depois.</p>
     </section>
 
-    <!-- 5. Histórico (lido das abas de retorno da planilha) -->
+    <!-- 5. Histórico: OS criadas (lidas do Retorno do registro de OS) -->
     <section id="view-historico" class="view">
       <div class="hist-cab">
-        <h2>Histórico no aplicativo</h2>
-        <p class="hint">Só o que foi registrado pelo Sama Mobile: horas apontadas nas tarefas, OS finalizadas e OS criadas no app. O que foi lançado direto no IFS não aparece aqui.</p>
+        <h2>OS criadas no aplicativo</h2>
+        <p class="hint">As OS que você abriu pelo Sama Mobile, com o número e a situação no IFS depois do lançamento. Vale em qualquer aparelho.</p>
       </div>
       <div class="toolbar">
         <select id="hist-periodo">
@@ -657,7 +646,6 @@ main { max-width: 760px; margin-right: auto; padding: 14px 16px 40px; }
         </select>
         <button type="button" id="hist-atualizar" class="btn ghost">Atualizar</button>
       </div>
-      <div class="kpis hist-kpis" id="hist-kpis"></div>
       <div id="hist-lista" class="list"></div>
       <p class="hint center" id="hist-info"></p>
     </section>
@@ -801,7 +789,7 @@ const DemoApi = {
     await wait(300);
     if (!navigator.onLine) throw new Error('offline');
     const h = window.DEMO_DATA.historico || {};
-    return { geradoEm: new Date().toISOString(), dias: 120, tarefas: h.tarefas || [], finalizadas: h.finalizadas || [], criadas: h.criadas || [], naoApontadas: h.naoApontadas || [] };
+    return { geradoEm: new Date().toISOString(), dias: 120, criadas: h.criadas || [] };
   },
   async getAtivos() {
     await wait(200);
@@ -827,8 +815,7 @@ const S = {
   timers: {},          // cronômetro por OS em andamento: { diretriz: { inicio } }
   checkAtual: null,    // diretriz do checklist aberto
   osRetorno: null,     // voltar ao checklist depois de criar OS
-  hist: null,          // histórico lido das abas de retorno (getHistorico), guardado no aparelho
-  histAba: 'tarefas',  // lista aberta no Histórico: tarefas | finalizadas | criadas
+  hist: null,          // OS criadas lidas do Retorno do registro de OS (getHistorico), guardado no aparelho
   sincronizando: false
 };
 
@@ -1237,9 +1224,6 @@ function renderInicio() {
   const ap = apontamentos(); let tProg = 0, tFeitas = 0;
   prog.forEach(o => o.tarefas.forEach(t => { tProg++; const a = ap[chaveTarefa(o.diretriz, t.tarefa)]; if (a && a.finalizada) tFeitas++; }));
   $('#tile-ind').textContent = tProg ? `${Math.round(tFeitas / tProg * 100)}% das tarefas feitas` : 'Resumo da semana';
-  // Histórico: horas apontadas pelo app nesta semana (planilha + o que ainda está no aparelho)
-  const hSem = dadosHistorico().tarefas.filter(x => x.t >= inicioSemana(Date.now())).reduce((s, x) => s + (x.horas || 0), 0);
-  $('#tile-hist').textContent = hSem ? `${num(hSem)} h apontadas nesta semana` : 'Horas, OS finalizadas e criadas';
 }
 
 // ---------------- Helpers de dados ----------------
@@ -2405,7 +2389,7 @@ async function atualizarHistorico(avisar) {
   try {
     S.hist = await Api.call('getHistorico');
     await Store.set('hist:' + S.executante.matricula, S.hist);
-    renderHistorico(); renderOsCriadas(); renderInicio();
+    renderHistorico(); renderOsCriadas();
     if (avisar) toast('Histórico atualizado');
   } catch (e) {
     if (avisar && !e.sessao) toast('Não foi possível atualizar o histórico');
@@ -2432,116 +2416,38 @@ function cabSemana(ini, total) {
   const atual = ini === inicioSemana(Date.now());
   return `<div class="hist-sem"><span><b>Semana ${numeroSemana(ini)}</b>${atual ? ' (atual)' : ''} · ${dm(ini)} a ${dm(fim)}</span><b>${total}</b></div>`;
 }
-// "7/12/2026" -> ms (0 se não for data)
-function dataBr(s) {
-  const m = String(s || '').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
-  return m ? new Date(+m[3], m[2] - 1, +m[1]).getTime() : 0;
-}
 function histCriadaPorId() {
   const m = {}; ((S.hist && S.hist.criadas) || []).forEach(c => { m[c.id] = c; }); return m;
 }
-// Junta o que veio da planilha com os registros do aparelho que ainda não aparecem lá
+// Junta as OS criadas que vieram da planilha com as do aparelho que ainda não aparecem lá
 function dadosHistorico() {
-  const h = Object.assign({ tarefas: [], finalizadas: [], criadas: [] }, S.hist || {});
-  const ids = new Set([...h.tarefas, ...h.finalizadas, ...h.criadas].map(x => x.id));
-  const loc = S.registros.filter(r => !ids.has(r.id));
+  const criadas = ((S.hist && S.hist.criadas) || []).slice();
+  const ids = new Set(criadas.map(x => x.id));
   const t = v => v ? new Date(v).getTime() : 0;
-  const fmt = v => v ? new Date(v).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
-  const pend = r => r.sincronizado ? 'enviado' : 'pendente';
-  const tarefas = h.tarefas.concat(loc.filter(r => r.tipo === 'TAREFA' && r.situacao === 'Concluída').map(r => ({
-    t: t(r.inicio) || t(r.criadoEm), id: r.id, diretriz: r.diretriz, descOs: r.descOs, tarefa: r.tarefa, descTarefa: r.descricao,
-    situacao: r.situacao, horas: r.horasApontadas || 0, horasProg: r.horasProgramadas || 0, inicio: fmt(r.inicio), fim: fmt(r.fim), local: pend(r) })));
-  const finalizadas = h.finalizadas.concat(loc.filter(r => r.tipo === 'APONTAMENTO' && r.finalizada).map(r => ({
-    t: t(r.criadoEm), id: r.id, diretriz: r.diretriz, descOs: r.descOs, situacao: 'Finalizada',
-    horas: r.horasApontadas || 0, horasProg: r.horasProgramadas || 0, local: pend(r) })));
-  const criadas = h.criadas.concat(loc.filter(r => r.tipo === 'OS').map(r => ({
+  S.registros.filter(r => r.tipo === 'OS' && !ids.has(r.id)).forEach(r => criadas.push({
     t: t(r.criadoEm), id: r.id, diretriz: r.diretriz, idObjeto: r.idObjeto, objetoDesc: r.objetoDesc, prioridade: r.prioridade,
-    osIfs: '', statusIfs: '', local: pend(r) })));
-  // Não apontadas: semanas fechadas vêm da aba "Não apontadas"; a semana em vigor é calculada aqui, com as tarefas
-  // de dias que já passaram e ainda não finalizadas. Tarefa apontada depois (planilha ou aparelho) sai da lista.
-  const kT = (d, t) => String(d).trim() + '|' + String(t).trim();
-  const feitas = new Set(tarefas.map(x => kT(x.diretriz, x.tarefa)));
-  const semAtual = S.boot && S.boot.semana && String(S.boot.semana.inicio || '').trim();
-  const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
-  const naoApontadas = (h.naoApontadas || []).filter(x => !(semAtual && x.inicioSemana === semAtual) && !feitas.has(kT(x.diretriz, x.tarefa)));
-  programacao().forEach(o => o.tarefas.forEach(t => {
-    const dt = dataBr(t.data);
-    if (!dt || dt >= hoje.getTime() || feitas.has(kT(o.diretriz, t.tarefa))) return;
-    naoApontadas.push({ t: dt, atual: true, data: t.data, dia: t.dia, diretriz: o.diretriz, descOs: o.descricao,
-                        tarefa: t.tarefa, descTarefa: t.descricao, horasProg: t.horas || 0 });
-  }));
-  const ord = l => l.sort((a, b) => b.t - a.t);
-  return { tarefas: ord(tarefas), finalizadas: ord(finalizadas), criadas: ord(criadas), naoApontadas: ord(naoApontadas) };
+    osIfs: '', statusIfs: '', local: r.sincronizado ? 'enviado' : 'pendente' }));
+  return { criadas: criadas.sort((a, b) => b.t - a.t) };
 }
 function renderHistorico() {
   const el = $('#hist-lista'); if (!el) return;
   const semanas = +$('#hist-periodo').value || 4;
   const desde = inicioSemana(Date.now()) - (semanas - 1) * 7 * 86400000;
-  const d = dadosHistorico(), noPeriodo = l => l.filter(x => x.t >= desde);
-  const tar = noPeriodo(d.tarefas), fin = noPeriodo(d.finalizadas), cri = noPeriodo(d.criadas), nao = noPeriodo(d.naoApontadas);
-  const hNao = nao.reduce((s, x) => s + (x.horasProg || 0), 0);
-  const hTar = tar.reduce((s, x) => s + (x.horas || 0), 0);
+  const cri = dadosHistorico().criadas.filter(x => x.t >= desde);
   const lancadas = cri.filter(x => x.osIfs).length;
-  const kpi = (aba, v, l, sub) => `<button type="button" class="kpi hist-kpi hk-${aba}${S.histAba === aba ? ' sel' : ''}" data-aba="${aba}">
-      <div class="v">${v}</div><div class="l">${l}</div>${sub ? `<div class="hint">${sub}</div>` : ''}</button>`;
-  $('#hist-kpis').innerHTML =
-    kpi('tarefas', num(hTar) + ' h', 'Horas apontadas nas tarefas pelo app', `${tar.length} tarefa${tar.length === 1 ? '' : 's'}`) +
-    kpi('finalizadas', fin.length, 'OS finalizadas pelo app', '') +
-    kpi('criadas', cri.length, 'OS criadas pelo app', cri.length ? `${lancadas} lançada${lancadas === 1 ? '' : 's'} no IFS` : '') +
-    kpi('nao', nao.length, 'Tarefas não apontadas', nao.length ? `${num(hNao)} h programadas` : '');
-  $('#hist-kpis').querySelectorAll('.hist-kpi').forEach(b => b.onclick = () => { S.histAba = b.dataset.aba; renderHistorico(); });
-
-  const tagLocal = x => x.local === 'pendente' ? '<span class="tag pend">Aguardando envio</span>'
-    : x.local ? '<span class="tag">Enviado</span>' : '';
-  const dia = ms => new Date(ms).toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: '2-digit' });
-  const vazio = t => `<div class="empty">${t}</div>`;
-  const titulos = { tarefas: 'Tarefas apontadas pelo aplicativo', finalizadas: 'OS finalizadas pelo aplicativo', criadas: 'OS criadas pelo aplicativo',
-                    nao: 'Tarefas programadas e não apontadas' };
-  let html = '';
-  if (S.histAba === 'tarefas') {
-    // Agrupado por semana e, dentro dela, por dia, com o total apontado em cada um
-    const somaH = l => l.reduce((s, x) => s + (x.horas || 0), 0);
-    html = porSemana(tar).map(sem => {
-      const grupos = {};
-      sem.itens.forEach(x => { const k = new Date(x.t).toDateString(); (grupos[k] = grupos[k] || []).push(x); });
-      return cabSemana(sem.ini, num(somaH(sem.itens)) + ' h') + Object.keys(grupos).map(k => {
-      const l = grupos[k], tot = somaH(l);
-      return `<div class="hist-dia"><span>${esc(dia(l[0].t))}</span><b>${num(tot)} h</b></div>` + l.map(x => `<div class="card hist-item">
-        <div class="hist-topo"><b>OS ${esc(x.diretriz)} · Tarefa ${esc(x.tarefa)}</b><b class="hist-h">${num(x.horas)} h</b></div>
-        <div>${esc(x.descTarefa || x.descOs)}</div>
-        <div class="meta">${x.inicio ? '<span>' + esc(x.inicio) + (x.fim ? ' a ' + esc(x.fim) : '') + '</span>' : ''}${x.horasProg ? '<span>Programadas ' + num(x.horasProg) + ' h</span>' : ''}${x.situacao && x.situacao !== 'Concluída' ? '<span>' + esc(x.situacao) + '</span>' : ''}${tagLocal(x)}</div>
-      </div>`).join('');
-      }).join('');
-    }).join('') || vazio('Nenhuma tarefa apontada no período.');
-  } else if (S.histAba === 'finalizadas') {
-    html = porSemana(fin).map(sem => cabSemana(sem.ini, sem.itens.length + ' OS') + sem.itens.map(x => `<div class="card hist-item">
-      <div class="hist-topo"><b>OS ${esc(x.diretriz)}</b><b class="hist-h">${num(x.horas)} h</b></div>
-      <div>${esc(x.descOs)}</div>
-      <div class="meta"><span>Finalizada em ${esc(new Date(x.t).toLocaleDateString('pt-BR'))}</span>${x.horasProg ? '<span>Programadas ' + num(x.horasProg) + ' h</span>' : ''}${x.situacao && x.situacao !== 'Finalizada' ? '<span>' + esc(x.situacao) + '</span>' : ''}${tagLocal(x)}</div>
-    </div>`).join('')).join('') || vazio('Nenhuma OS finalizada no período.');
-  } else if (S.histAba === 'nao') {
-    html = porSemana(nao).map(sem => {
-      const hs = sem.itens.reduce((s, x) => s + (x.horasProg || 0), 0);
-      return cabSemana(sem.ini, `${sem.itens.length} tarefa${sem.itens.length === 1 ? '' : 's'} · ${num(hs)} h`) + sem.itens.map(x => `<div class="card hist-item">
-      <div class="hist-topo"><b>OS ${esc(x.diretriz)} · Tarefa ${esc(x.tarefa)}</b><b class="hist-h">${num(x.horasProg)} h</b></div>
-      <div>${esc(x.descTarefa || x.descOs)}</div>
-      <div class="meta"><span>Programada para ${esc(x.dia ? x.dia.charAt(0) + x.dia.slice(1).toLowerCase() + ', ' : '')}${esc(x.data)}</span>${x.atual ? '<span class="tag pend">Ainda dá para apontar nesta semana</span>' : ''}</div>
-    </div>`).join('');
-    }).join('') || vazio('Nenhuma tarefa programada ficou sem apontamento no período.');
-  } else {
-    html = porSemana(cri).map(sem => cabSemana(sem.ini, sem.itens.length + ' OS') + sem.itens.map(x => `<div class="card hist-item">
+  const tagLocal = x => x.local === 'pendente' ? '<span class="tag pend">Aguardando envio</span>' : '';
+  const html = porSemana(cri).map(sem => cabSemana(sem.ini, sem.itens.length + ' OS') + sem.itens.map(x => `<div class="card hist-item">
       <div class="hist-topo"><b class="hist-cod">${esc(x.idObjeto)}</b>
         ${x.osIfs ? `<span class="tag ok">OS IFS ${esc(x.osIfs)}</span>` : x.local === 'pendente' ? tagLocal(x) : '<span class="tag pend">Aguardando lançamento no IFS</span>'}</div>
       ${x.diretriz ? `<div><b>${esc(x.diretriz)}</b></div>` : ''}
       ${x.objetoDesc ? `<div>${esc(x.objetoDesc)}</div>` : ''}
       <div class="meta"><span>${esc(new Date(x.t).toLocaleDateString('pt-BR'))}</span>${x.prioridade ? '<span>Prioridade ' + esc(x.prioridade) + '</span>' : ''}${x.statusIfs ? '<span>Status IFS: ' + esc(x.statusIfs) + '</span>' : ''}</div>
-    </div>`).join('')).join('') || vazio('Nenhuma OS criada no período.');
-  }
-  el.className = 'list hist-lista hl-' + S.histAba;
-  el.innerHTML = `<div class="hist-sec">${esc(titulos[S.histAba])}</div>` + html;
+    </div>`).join('')).join('') || '<div class="empty">Nenhuma OS criada no período.</div>';
+  el.className = 'list hist-lista hl-criadas';
+  el.innerHTML = `<div class="hist-sec">OS criadas pelo aplicativo: ${cri.length}${cri.length ? ` · ${lancadas} lançada${lancadas === 1 ? '' : 's'} no IFS` : ''}</div>` + html;
   $('#hist-info').textContent = S.hist && S.hist.geradoEm
     ? 'Dados da planilha de ' + new Date(S.hist.geradoEm).toLocaleString('pt-BR') + (navigator.onLine ? '' : ' (sem sinal)')
-    : navigator.onLine ? 'Buscando o histórico na planilha…' : 'Sem sinal: o histórico aparece quando houver conexão.';
+    : navigator.onLine ? 'Buscando na planilha…' : 'Sem sinal: a lista completa aparece quando houver conexão.';
 }
 
 iniciar();
