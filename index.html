@@ -492,6 +492,21 @@ main { max-width: 760px; margin-right: auto; padding: 14px 16px 40px; }
 .os-sit.nao { background: #eef1f5; color: #5b6778; border-color: #d5dbe3; }
 .os-sit.and { background: #ffc400; color: #3d2a00; border-color: #e0a800; box-shadow: 0 0 0 2px rgba(255,196,0,.35); }
 .os-sit.fin { background: var(--ok); color: #fff; }
+/* Minha programação em 3 grupos que abrem e fecham: Não iniciadas · Em andamento · Finalizadas (cores das etiquetas .os-sit) */
+.prog-grupo-cab { width: 100%; display: flex; align-items: center; gap: 10px; padding: 11px 12px; border: 1px solid var(--line);
+  border-left: 6px solid #8a96a8; border-radius: 10px; background: #fff; font: inherit; cursor: pointer; text-align: left; }
+.prog-grupo.and .prog-grupo-cab { border-left-color: #ffc400; }
+.prog-grupo.fin .prog-grupo-cab { border-left-color: var(--ok); }
+.prog-grupo-nome { flex: 1; min-width: 0; font-weight: 800; font-size: 16px; color: var(--navy-800); }
+.prog-grupo-n { flex: none; min-width: 30px; height: 26px; padding: 0 8px; border-radius: 13px; display: grid; place-items: center;
+  font-weight: 800; font-size: 14px; background: #eef1f5; color: #5b6778; }
+.prog-grupo.and .prog-grupo-n { background: #ffc400; color: #3d2a00; }
+.prog-grupo.fin .prog-grupo-n { background: var(--ok); color: #fff; }
+.prog-grupo-corpo { display: none; padding-top: 8px; }
+.prog-grupo-corpo > .os-card + .os-card { margin-top: 10px; }
+.prog-grupo.aberto .prog-grupo-corpo { display: block; }
+.prog-grupo.aberto .ck-seta { transform: rotate(90deg); }
+.prog-grupo.aberto .prog-grupo-cab { box-shadow: 0 3px 10px rgba(10,34,64,.15); }
 /* Histórico agrupado por semana */
 .hist-sem { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-top: 8px;
   padding: 4px 2px 6px; border-bottom: 2px solid var(--hc); font-size: 14px; color: var(--navy-800); }
@@ -1276,30 +1291,50 @@ function renderProgramacao() {
     return true;
   }).map(o => Object.assign({}, o, { ordem: ordemOs(o), semDia: !o.tarefas.some(t => t.dia) }))
     .sort((a, b) => a.ordem - b.ordem || String(a.diretriz).localeCompare(String(b.diretriz), 'pt', { numeric: true }));
-  if (!lista.length) { el.innerHTML = '<div class="empty">Nenhuma OS para este filtro.</div>'; return; }
   const ckFeitos = checklistsFeitos();
-  el.innerHTML = lista.map(o => {
-    const feitas = o.tarefas.filter(t => (ap[chaveTarefa(o.diretriz, t.tarefa)] || {}).finalizada).length;
-    const fin = osFinalizada(o.diretriz);
-    const horas = o.tarefas.reduce((s, t) => s + t.horas, 0);
-    const dias = [...new Set(o.tarefas.map(t => t.dia).filter(Boolean))].map(d => d.slice(0, 3)).join(', ');
-    const tp = tipoOs(o), st = situacaoOs(o, feitas, fin, ckFeitos);
-    return `<div class="os-card ${tp.cls} ${fin || feitas === o.tarefas.length ? 'done' : ''}" data-dir="${esc(o.diretriz)}">
-      <div class="os-cab"><div class="os-num">OS ${esc(o.diretriz)}</div><span class="os-sit ${st.cls}">${st.nome}</span></div>
-      <div class="os-desc">${esc(o.descricao)}</div>
-      <div class="meta">
-        <span class="tag ${tp.cls}">${tp.nome}</span>
-        ${o.rota ? '<span class="tag rota">Rota de inspeção</span>' : ''}
-        <span class="tag ${feitas === o.tarefas.length ? 'ok' : ''}">${feitas}/${o.tarefas.length} tarefas</span>
-        <span>${num(horas)} h</span>${dias ? `<span>· ${esc(dias)}</span>` : ''}
-        ${o.semDia ? '<span class="tag pend">Sem data</span>' : ''}
-        ${S.timers[o.diretriz] ? tagTimer(o.diretriz) : ''}
-        ${o.objetoDesc ? `<span>· ${esc(o.objetoDesc)}</span>` : ''}
-      </div>
-      ${o.rota && !fin ? btnChecklistRota(o, ckFeitos) : ''}</div>`;
+  // Situação de cada OS (define o grupo: Não iniciadas / Em andamento / Finalizadas)
+  lista.forEach(o => {
+    o.feitas = o.tarefas.filter(t => (ap[chaveTarefa(o.diretriz, t.tarefa)] || {}).finalizada).length;
+    o.fin = osFinalizada(o.diretriz);
+    o.st = situacaoOs(o, o.feitas, o.fin, ckFeitos);
+  });
+  // Uma lista só, em 3 grupos que abrem e fecham como os pontos do checklist (S.progAbertos guarda quais estão abertos;
+  // na 1ª vez abrem Não iniciadas e Em andamento). Com busca, os grupos que têm resultado abrem sozinhos.
+  if (!lista.length) { el.innerHTML = '<div class="empty">Nenhuma OS para este filtro.</div>'; return; }
+  S.progAbertos = S.progAbertos || { nao: true, and: true, fin: false };
+  el.innerHTML = PROG_GRUPOS.map(g => {
+    const doGrupo = lista.filter(o => o.st.cls === g.cls), aberto = q ? doGrupo.length > 0 : S.progAbertos[g.cls];
+    return `<div class="prog-grupo ${g.cls} ${aberto ? 'aberto' : ''}" data-sit="${g.cls}">
+      <button type="button" class="prog-grupo-cab" aria-expanded="${aberto}"><span class="prog-grupo-nome">${g.nome}</span>
+        <span class="prog-grupo-n">${doGrupo.length}</span><span class="ck-seta">${ic('seta')}</span></button>
+      <div class="prog-grupo-corpo">${doGrupo.length ? doGrupo.map(cartaoOs).join('') : `<div class="empty">Nenhuma OS ${g.vazio}.</div>`}</div></div>`;
   }).join('');
+  el.querySelectorAll('.prog-grupo-cab').forEach(b => b.onclick = () => {
+    const g = b.parentNode, ab = !g.classList.contains('aberto');
+    g.classList.toggle('aberto', ab); b.setAttribute('aria-expanded', ab); S.progAbertos[g.dataset.sit] = ab;
+  });
   el.querySelectorAll('.os-card').forEach(c => c.onclick = () => abrirTarefas(c.dataset.dir));
   el.querySelectorAll('.btn-ck-rota').forEach(b => b.onclick = ev => { ev.stopPropagation(); abrirChecklistRota(b.dataset.dir); });
+}
+
+function cartaoOs(o) {
+  const feitas = o.feitas, fin = o.fin, st = o.st;
+  const horas = o.tarefas.reduce((s, t) => s + t.horas, 0);
+  const dias = [...new Set(o.tarefas.map(t => t.dia).filter(Boolean))].map(d => d.slice(0, 3)).join(', ');
+  const tp = tipoOs(o);
+  return `<div class="os-card ${tp.cls} ${fin || feitas === o.tarefas.length ? 'done' : ''}" data-dir="${esc(o.diretriz)}">
+    <div class="os-cab"><div class="os-num">OS ${esc(o.diretriz)}</div><span class="os-sit ${st.cls}">${st.nome}</span></div>
+    <div class="os-desc">${esc(o.descricao)}</div>
+    <div class="meta">
+      <span class="tag ${tp.cls}">${tp.nome}</span>
+      ${o.rota ? '<span class="tag rota">Rota de inspeção</span>' : ''}
+      <span class="tag ${feitas === o.tarefas.length ? 'ok' : ''}">${feitas}/${o.tarefas.length} tarefas</span>
+      <span>${num(horas)} h</span>${dias ? `<span>· ${esc(dias)}</span>` : ''}
+      ${o.semDia ? '<span class="tag pend">Sem data</span>' : ''}
+      ${S.timers[o.diretriz] ? tagTimer(o.diretriz) : ''}
+      ${o.objetoDesc ? `<span>· ${esc(o.objetoDesc)}</span>` : ''}
+    </div>
+    ${o.rota && !fin ? btnChecklistRota(o) : ''}</div>`;
 }
 
 // Situação da OS no canto do cartão da programação (vem dos registros do aparelho):
@@ -1310,6 +1345,12 @@ function situacaoOs(o, feitas, fin, ckFeitos) {
   if (feitas || S.timers[o.diretriz] || S.checkDraft[o.diretriz] || (ckFeitos || {})[o.diretriz]) return { nome: 'Em andamento', cls: 'and' };
   return { nome: 'Não iniciada', cls: 'nao' };
 }
+
+// Grupos da Minha programação, na ordem em que aparecem
+const PROG_GRUPOS = [
+  { cls: 'nao', nome: 'Não iniciadas', vazio: 'não iniciada' },
+  { cls: 'and', nome: 'Em andamento', vazio: 'em andamento' },
+  { cls: 'fin', nome: 'Finalizadas', vazio: 'finalizada' }];
 
 // Plano = OS com número na coluna O (PLANOS) da Programação; Rotina = sem plano.
 const tipoOs = o => o.plano ? { nome: 'Plano', cls: 'plano' } : { nome: 'Rotina', cls: 'rotina' };
