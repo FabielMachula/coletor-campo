@@ -212,7 +212,7 @@ main { max-width: 760px; margin-right: auto; padding: 14px 16px 40px; }
 .ck-extras-tit { display: flex; align-items: center; gap: 8px; font-weight: 800; color: var(--navy-800); }
 .ck-extras-tit svg { width: 18px; height: 18px; }
 .ck-extra { background: #fff; border: 1px solid #ecd3a8; border-radius: 8px; padding: 8px 10px; margin-top: 8px; }
-.ck-extra .q { font-weight: 800; font-size: 14px; color: var(--navy-800); }
+.ck-extra .q { font-weight: 800; font-size: 14px; color: var(--navy-800); overflow-wrap: anywhere; }
 .ck-extra-nota { margin: 4px 0; white-space: pre-wrap; }
 .ck-extra .row { display: flex; align-items: center; gap: 6px; }
 .ck-extra .row .hint { margin-right: auto; }
@@ -259,7 +259,7 @@ main { max-width: 760px; margin-right: auto; padding: 14px 16px 40px; }
 .check-item.nok .ck-num { background: var(--nok); }
 .ck-tit { flex: 1; min-width: 0; }
 .ck-li { font-size: 12px; font-weight: 700; color: var(--navy-600); letter-spacing: .3px; }
-.check-item .q { font-weight: 800; font-size: 16px; color: var(--navy-800); line-height: 1.25; margin: 0; }
+.check-item .q { font-weight: 800; font-size: 16px; color: var(--navy-800); line-height: 1.25; margin: 0; overflow-wrap: anywhere; }
 .ck-st { flex: none; font-size: 11px; font-weight: 700; color: var(--muted); }
 .check-item.feito .ck-st { color: var(--ok); }
 .check-item.nok .ck-st { color: var(--nok); }
@@ -375,6 +375,8 @@ main { max-width: 760px; margin-right: auto; padding: 14px 16px 40px; }
 .apont-campos input[type=time] { min-width: 0; font-family: inherit; -webkit-appearance: none; appearance: none; min-height: 28px; }
 .apont-campos.tres { grid-template-columns: minmax(0,1.3fr) repeat(2, minmax(0,1fr)); }
 .apont-campos input[type=date] { min-width: 0; font-family: inherit; -webkit-appearance: none; appearance: none; min-height: 28px; }
+/* Data do apontamento: fonte menor que a das horas para caber "dd/mm/aaaa" inteiro na coluna */
+.apont-campos .hcampo.edit input[type=date] { font-size: 15px; font-weight: 700; letter-spacing: -.01em; }
 .apont-ref { font-weight: 600; color: var(--ok); font-size: 12px; }
 .apont-tar { margin: 10px 0 8px; }
 .fin-os-box { margin-top: 10px; }
@@ -384,7 +386,7 @@ main { max-width: 760px; margin-right: auto; padding: 14px 16px 40px; }
 .ck-resumo-hora { margin-top: 2px; font-size: 14px; }
 .ck-resumo-det { margin-top: 2px; color: #4c6658; }
 .ck-resumo .nok { color: var(--nok); }
-@media (max-width: 420px) { .apont-campos.tres { grid-template-columns: repeat(2, minmax(0,1fr)); } .apont-campos.tres label:first-child { grid-column: 1 / -1; } }
+@media (max-width: 540px) { .apont-campos.tres { grid-template-columns: repeat(2, minmax(0,1fr)); } .apont-campos.tres label:first-child { grid-column: 1 / -1; } }
 .apont-total { margin-top: 6px; font-size: 13px; font-weight: 700; color: var(--navy-600); }
 .apont-total:empty { display: none; }
 .apont-total.erro { color: var(--nok); }
@@ -601,7 +603,7 @@ button.task-lin { cursor: pointer; }
 .prog-grupo.par .prog-grupo-cab { border-left-color: #c77700; }
 .prog-grupo.rot .prog-grupo-n { background: #fdeee2; color: #9a4a0c; }
 .prog-grupo.par .prog-grupo-n { background: #fff0d6; color: #8a4b00; }
-.prog-grupo-cab .hint { flex: none; font-size: 13px; }
+.prog-grupo-sub { display: block; margin-top: 1px; font-size: 12px; font-weight: 600; color: var(--muted); overflow-wrap: anywhere; }
 .prog-grupo-corpo { display: none; padding-top: 8px; }
 .prog-grupo-corpo > .os-card + .os-card { margin-top: 10px; }
 .prog-grupo.aberto .prog-grupo-corpo { display: block; }
@@ -613,6 +615,15 @@ button.task-lin { cursor: pointer; }
 .hist-sem > b { color: var(--hc); white-space: nowrap; font-size: 15px; }
 .hist-sem span { min-width: 0; }
 .hist-sec + .hist-sem { margin-top: 0; }
+/* Telas bem estreitas (320 px): filtro e busca um embaixo do outro, Sintoma/Descoberta em 1 coluna,
+   subtítulo e nome do ponto um pouco menores para não cortar */
+@media (max-width: 360px) {
+  .toolbar { flex-wrap: wrap; } .toolbar > *, .toolbar select, .toolbar input { flex: 1 1 100%; }
+  .grid2 { grid-template-columns: minmax(0,1fr); }
+  .subtitle { font-size: 11px; }
+  .check-item .q { font-size: 15px; }
+  .seg .seg-mais { font-size: 13px; padding-right: 14px; background-position: right 3px center; background-size: 10px; }
+}
 </style>
 
 </head>
@@ -667,7 +678,7 @@ button.task-lin { cursor: pointer; }
       <div id="semana-info" class="prog-info"></div>
       <div class="toolbar">
         <select id="filtro-dia"></select>
-        <input id="busca-prog" type="search" placeholder="Buscar OS ou descrição">
+        <input id="busca-prog" type="search" placeholder="Buscar OS">
       </div>
       <div id="lista-programacao" class="list"></div>
     </section>
@@ -677,7 +688,7 @@ button.task-lin { cursor: pointer; }
       <div id="parada-info"></div>
       <div class="toolbar" id="parada-toolbar">
         <select id="filtro-dia-par"></select>
-        <input id="busca-par" type="search" placeholder="Buscar OS ou descrição">
+        <input id="busca-par" type="search" placeholder="Buscar OS">
       </div>
       <div id="lista-parada" class="list"></div>
     </section>
@@ -695,15 +706,15 @@ button.task-lin { cursor: pointer; }
         <p class="hint" id="os-origem"></p>
 
         <label>ID Objeto *
-          <input name="idObjeto" id="os-objeto" required placeholder="Código ou nome do equipamento" autocomplete="off" spellcheck="false">
+          <input name="idObjeto" id="os-objeto" required placeholder="Código ou nome" autocomplete="off" spellcheck="false">
           <div id="os-sugestoes" class="sugestoes hidden"></div>
           <small id="os-objeto-desc" class="hint"></small>
         </label>
 
         <div id="os-duplicadas" class="warn hidden"></div>
 
-        <label>Diretriz *
-          <input name="diretriz" id="os-diretriz" required maxlength="60" placeholder="Título curto da falha (ex.: VAZAMENTO NO SELO DA BOMBA)">
+        <label>Diretriz * <small class="hint">título curto da falha</small>
+          <input name="diretriz" id="os-diretriz" required maxlength="60" placeholder="Ex.: VAZAMENTO NO SELO">
           <small class="hint"><span id="os-diretriz-cont">0</span>/60</small>
         </label>
 
@@ -740,7 +751,7 @@ button.task-lin { cursor: pointer; }
         </div>
 
         <label>OS de origem
-          <input name="osOrigem" id="os-osorigem" inputmode="numeric" placeholder="Nº da OS em que a falha foi encontrada (opcional)">
+          <input name="osOrigem" id="os-osorigem" inputmode="numeric" placeholder="Nº da OS (opcional)">
         </label>
 
         <button type="submit" class="btn primary block">Salvar OS</button>
@@ -765,7 +776,7 @@ button.task-lin { cursor: pointer; }
     <!-- Árvore de ativos (aba Ativos da planilha, guardada no aparelho): abre um nível de cada vez -->
     <section id="view-arvore" class="view">
       <div class="toolbar">
-        <input id="busca-arvore" type="search" placeholder="Buscar equipamento (código ou nome)">
+        <input id="busca-arvore" type="search" placeholder="Buscar código ou nome">
       </div>
       <div id="arvore-busca" class="arv-busca hidden"></div>
       <div id="arvore" class="arv"></div>
@@ -1884,13 +1895,13 @@ function renderRotas() {
   const par = S.boot && S.boot.parada;
   const grupos = [
     { cls: 'rot', nome: 'Rotina', lista: rotina, vazio: 'Nenhuma rota de inspeção na programação de rotina desta semana.' },
-    { cls: 'par', nome: 'Parada' + (par && par.nome ? ' · ' + par.nome : ''), lista: parada,
+    { cls: 'par', nome: 'Parada', sub: par && par.nome, lista: parada,
       vazio: par ? 'Nenhuma rota de inspeção sua nesta parada.' : 'Nenhuma parada programada nos próximos dias.' }];
   el.innerHTML = grupos.map(g => {
     const faltam = g.lista.filter(o => !feitos[o.diretriz]).length;
     return `<div class="prog-grupo ${g.cls} ${abertos[g.cls] ? 'aberto' : ''}" data-sit="${g.cls}">
-      <button type="button" class="prog-grupo-cab" aria-expanded="${abertos[g.cls]}"><span class="prog-grupo-nome">${esc(g.nome)}</span>
-        ${g.lista.length ? `<span class="hint">${faltam ? faltam + ' a fazer' : 'todas feitas'}</span>` : ''}
+      <button type="button" class="prog-grupo-cab" aria-expanded="${abertos[g.cls]}"><span class="prog-grupo-nome">${esc(g.nome)}${g.sub || g.lista.length
+          ? `<small class="prog-grupo-sub">${[g.sub, g.lista.length ? (faltam ? faltam + ' a fazer' : 'todas feitas') : ''].filter(Boolean).map(esc).join(' · ')}</small>` : ''}</span>
         <span class="prog-grupo-n">${g.lista.length}</span><span class="ck-seta">${ic('seta')}</span></button>
       <div class="prog-grupo-corpo">${g.lista.length ? g.lista.map(cartao).join('') : `<div class="empty">${g.vazio}</div>`}</div></div>`;
   }).join('');
@@ -1923,6 +1934,8 @@ const LEGADO_RESULT = { NR: 'Não realizado', PI: 'Ponto inexistente' };   // c�
 // Escolhida outra, vale para todas as verificações do ponto, que ficam escondidas; o servidor recebe cada
 // verificação com esse resultado (igual ao menu Outros).
 const SITUACAO_PONTO = ['Equipamento inexistente', 'Equipamento parado', 'Sem acesso ao equipamento', 'Inspeção não realizada'];
+// Texto curto no menu (o rótulo já diz "Situação do equipamento"; em tela estreita o texto longo cortava). O valor gravado é o completo.
+const SITUACAO_CURTA = { 'Equipamento inexistente': 'Inexistente', 'Equipamento parado': 'Parado', 'Sem acesso ao equipamento': 'Sem acesso', 'Inspeção não realizada': 'Não inspecionado' };
 // Todos os textos que contam como "Outros" (atuais + antigos, para rascunhos salvos em versões anteriores)
 const OUTROS_RESULT = [...OUTROS_VERIF, 'Ponto inexistente', 'Equipamento parado', 'Ajuste do Plano'];
 
@@ -2018,7 +2031,7 @@ function iniciarChecklist(dir) {
       <div class="row" style="margin-top:8px;justify-content:space-between"><span class="tag" id="ck-prog"></span><button class="btn light small" id="ck-todos-ok">Pendentes = OK</button></div>
     </div>
     <div class="ck-busca">
-      <input id="ck-busca" type="search" placeholder="Buscar ponto: número, código ou nome" autocomplete="off" spellcheck="false" value="${esc(S.ckBusca[dir] || '')}">
+      <input id="ck-busca" type="search" placeholder="Buscar ponto" autocomplete="off" spellcheck="false" value="${esc(S.ckBusca[dir] || '')}">
       <button type="button" class="ck-busca-limpar hidden" id="ck-busca-limpar" aria-label="Limpar busca">×</button>
       <div class="ck-busca-res hidden" id="ck-busca-res"></div>
     </div>
@@ -2037,7 +2050,7 @@ function iniciarChecklist(dir) {
         <div class="ck-corpo">
         <div class="ck-sit-linha">
           <label class="ck-sit${d.sit[p.seq] ? ' sel' : ''}">Situação do equipamento<select class="ck-sit-sel">
-            <option value="">Equipamento em operação normal</option>${SITUACAO_PONTO.map(r => `<option${d.sit[p.seq] === r ? ' selected' : ''}>${esc(r)}</option>`).join('')}</select></label>
+            <option value="">Em operação normal</option>${SITUACAO_PONTO.map(r => `<option value="${esc(r)}"${d.sit[p.seq] === r ? ' selected' : ''}>${esc(SITUACAO_CURTA[r] || r)}</option>`).join('')}</select></label>
           <button class="btn link small ck-os-item">${d.os[p.seq] ? ic('check') + 'OS aberta' : ic('mais') + 'Abrir OS'}</button>
         </div>
         ${d.sit[p.seq] ? `<div class="ck-sit-aviso"><b>${esc(d.sit[p.seq])}</b>As ${p.verificacoes.length} verificações deste ponto vão com esse resultado. Se quiser, explique nas observações ou tire uma foto.</div>` : htmlVerif(p)}
@@ -2069,7 +2082,7 @@ function iniciarChecklist(dir) {
     <button class="ck-anotar" id="ck-anotar" type="button" aria-label="Anotar ponto fora da rota">${ic('nota')}<span>Anotar</span></button>
     <div class="ck-anot-painel hidden" id="ck-anot-painel">
       <div class="ck-anot-tit"><b>Ponto fora da rota</b><button class="btn light small" id="ck-anot-fechar" type="button">Fechar</button></div>
-      <label>ID do equipamento<input id="ck-anot-id" placeholder="Código ou nome do equipamento" autocomplete="off" spellcheck="false"></label>
+      <label>ID do equipamento<input id="ck-anot-id" placeholder="Código ou nome" autocomplete="off" spellcheck="false"></label>
       <div id="ck-anot-sug" class="sugestoes hidden"></div>
       <small id="ck-anot-desc" class="hint"></small>
       <label>Anotação<textarea id="ck-anot-nota" rows="2" placeholder="O que você viu neste equipamento"></textarea></label>
