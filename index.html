@@ -596,6 +596,12 @@ button.task-lin { cursor: pointer; }
   font-weight: 800; font-size: 14px; background: #eef1f5; color: #5b6778; }
 .prog-grupo.and .prog-grupo-n { background: #ffc400; color: #3d2a00; }
 .prog-grupo.fin .prog-grupo-n { background: var(--ok); color: #fff; }
+/* Minhas rotas: grupos Rotina (laranja, como a etiqueta Rotina) e Parada (âmbar, como a etiqueta Parada) */
+.prog-grupo.rot .prog-grupo-cab { border-left-color: #e07b2a; }
+.prog-grupo.par .prog-grupo-cab { border-left-color: #c77700; }
+.prog-grupo.rot .prog-grupo-n { background: #fdeee2; color: #9a4a0c; }
+.prog-grupo.par .prog-grupo-n { background: #fff0d6; color: #8a4b00; }
+.prog-grupo-cab .hint { flex: none; font-size: 13px; }
 .prog-grupo-corpo { display: none; padding-top: 8px; }
 .prog-grupo-corpo > .os-card + .os-card { margin-top: 10px; }
 .prog-grupo.aberto .prog-grupo-corpo { display: block; }
@@ -1367,7 +1373,7 @@ function renderInicio() {
   $('#tile-parada').textContent = !S.boot ? 'Sem dados no aparelho' : !parada ? 'Nenhuma parada programada'
     : par.length ? `${parAbertas} de ${par.length} OS em aberto` : (parada.nome || 'Nenhuma OS sua na parada');
   $('#tile-arvore').textContent = ((S.ativos && S.ativos.itens) || []).length ? 'Equipamentos por nível' : 'Sem dados no aparelho';
-  const rotas = prog.filter(o => o.rota), feitos = checklistsFeitos();
+  const rotas = prog.concat(par).filter(o => o.rota), feitos = checklistsFeitos();
   const faltam = rotas.filter(o => !feitos[o.diretriz]).length;
   $('#tile-rotas').textContent = rotas.length ? `${faltam} de ${rotas.length} a fazer` : 'Nenhuma rota nesta semana';
   const criadas = S.registros.filter(r => r.tipo === 'OS').length;
@@ -1860,17 +1866,38 @@ function tickTimers() {
 // ---------------- 2. Rotas de inspeção ----------------
 function renderRotas() {
   const el = $('#lista-rotas');
-  const rotas = programacao().filter(o => o.rota);
+  const rotina = programacao().filter(o => o.rota);
+  const parada = paradaProg().filter(o => o.rota).slice().sort((a, b) => ordemOs(a) - ordemOs(b));
   const feitos = checklistsFeitos();
-  if (!rotas.length) { el.innerHTML = '<div class="empty">Nenhuma rota de inspeção programada para você nesta semana.</div>'; return; }
-  el.innerHTML = rotas.map(o => {
+  if (!rotina.length && !parada.length) { el.innerHTML = '<div class="empty">Nenhuma rota de inspeção programada para você nesta semana.</div>'; return; }
+  const cartao = o => {
     const f = feitos[o.diretriz]; const dias = [...new Set(o.tarefas.map(t => t.dia).filter(Boolean))].join(', ');
     return `<div class="os-card ${f ? 'done' : ''}" data-dir="${esc(o.diretriz)}">
       <div class="os-num">OS ${esc(o.diretriz)}</div>
       <div class="os-desc">${esc(o.descricao)}</div>
       <div class="meta">${f ? '<span class="tag ok">Checklist feito</span>' : S.checkDraft[o.diretriz] ? '<span class="tag pend">Em andamento</span>' : ''}
-        <span>${o.checklist ? o.checklist.pontos.length + ' pontos · ' + num(o.checklist.previsto) + ' h previstas' : o.tarefas.length + ' itens'}</span>${dias ? `<span>· ${esc(dias)}</span>` : ''}</div></div>`;
+        ${o.parada && periodoOs(o) ? `<span class="tag hora">${ic('relogio')}${esc(periodoOs(o))}</span>` : ''}
+        <span>${o.checklist ? o.checklist.pontos.length + ' pontos · ' + num(o.checklist.previsto) + ' h previstas' : o.tarefas.length + (o.tarefas.length === 1 ? ' item' : ' itens')}</span>${dias && !o.parada ? `<span>· ${esc(dias)}</span>` : ''}</div></div>`;
+  };
+  // Dois grupos que abrem e fecham (mesmo estilo da programação): rotas da Rotina e rotas da Parada
+  const abertos = S.rotAbertos = S.rotAbertos || { rot: true, par: true };
+  const par = S.boot && S.boot.parada;
+  const grupos = [
+    { cls: 'rot', nome: 'Rotina', lista: rotina, vazio: 'Nenhuma rota de inspeção na programação de rotina desta semana.' },
+    { cls: 'par', nome: 'Parada' + (par && par.nome ? ' · ' + par.nome : ''), lista: parada,
+      vazio: par ? 'Nenhuma rota de inspeção sua nesta parada.' : 'Nenhuma parada programada nos próximos dias.' }];
+  el.innerHTML = grupos.map(g => {
+    const faltam = g.lista.filter(o => !feitos[o.diretriz]).length;
+    return `<div class="prog-grupo ${g.cls} ${abertos[g.cls] ? 'aberto' : ''}" data-sit="${g.cls}">
+      <button type="button" class="prog-grupo-cab" aria-expanded="${abertos[g.cls]}"><span class="prog-grupo-nome">${esc(g.nome)}</span>
+        ${g.lista.length ? `<span class="hint">${faltam ? faltam + ' a fazer' : 'todas feitas'}</span>` : ''}
+        <span class="prog-grupo-n">${g.lista.length}</span><span class="ck-seta">${ic('seta')}</span></button>
+      <div class="prog-grupo-corpo">${g.lista.length ? g.lista.map(cartao).join('') : `<div class="empty">${g.vazio}</div>`}</div></div>`;
   }).join('');
+  el.querySelectorAll('.prog-grupo-cab').forEach(b => b.onclick = () => {
+    const g = b.parentNode, ab = !g.classList.contains('aberto');
+    g.classList.toggle('aberto', ab); b.setAttribute('aria-expanded', ab); abertos[g.dataset.sit] = ab;
+  });
   el.querySelectorAll('.os-card').forEach(c => c.onclick = () => {
     const o = acharOs(c.dataset.dir); const f = feitos[o.diretriz];
     abrirModal(`<div class="os-num">OS ${esc(o.diretriz)}</div><h2 style="margin:2px 0 8px">${esc(o.descricao)}</h2>
