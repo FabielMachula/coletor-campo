@@ -105,6 +105,7 @@ main { max-width: 760px; margin-right: auto; padding: 14px 16px 40px; }
 .tag.rota { background: #dcf3ec; color: #0b6b52; }
 .tag.parada { background: #fff0d6; color: #8a4b00; }
 .tag.equipe { background: #e3edfb; color: #12325c; }
+.tag.hora { background: #eef2f7; color: #12325c; font-weight: 700; }
 .btn.ck-rota { background: #0f8a68; color: #fff; margin-top: 10px; display: flex; align-items: center; justify-content: center; gap: 6px; }
 .btn.ck-rota:hover { background: #0b6b52; }
 .btn.ck-rota.grande { padding: 15px 16px; font-size: 16px; margin-top: 12px; box-shadow: 0 2px 6px rgba(15,138,104,.35); }
@@ -1370,7 +1371,9 @@ function preencherFiltroDia() {
 function preencherFiltroDia_(seletor, fonte) {
   const sel = $(seletor); const atual = sel.value;
   const dias = new Set(); fonte.forEach(o => o.tarefas.forEach(t => dias.add(t.dia || '')));
-  const ord = CONFIG.DIAS.filter(d => dias.has(d));
+  // Rotina: dias da semana; Parada: datas ("Qua 16/12"), na ordem do início programado
+  const ts = {}; fonte.forEach(o => o.tarefas.forEach(t => { if (t.dia && o.ini && !(t.dia in ts)) ts[t.dia] = o.ini.ts; }));
+  const ord = CONFIG.DIAS.filter(d => dias.has(d)).concat([...dias].filter(d => d && !CONFIG.DIAS.includes(d)).sort((a, b) => (ts[a] || 0) - (ts[b] || 0)));
   sel.innerHTML = '<option value="">Todos os dias</option>' + ord.map(d => `<option>${d}</option>`).join('') +
     (dias.has('') ? '<option value="__sem">Sem dia definido</option>' : '');
   sel.value = atual;
@@ -1379,7 +1382,14 @@ function preencherFiltroDia_(seletor, fonte) {
 // Ordem pelos dias: segunda primeiro, depois terça... A OS entra no primeiro dia que tem tarefa.
 // OS sem dia definido (erro de programação) ficam no fim, mas continuam aparecendo para a matrícula.
 const ordemDia = d => { const i = CONFIG.DIAS.indexOf(String(d || '').toUpperCase()); return i < 0 ? 99 : i; };
-const ordemOs = o => Math.min(99, ...o.tarefas.map(t => ordemDia(t.dia)));
+const ordemOs = o => o.parada ? (o.ini ? o.ini.ts : 9e15) : Math.min(99, ...o.tarefas.map(t => ordemDia(t.dia)));
+// Horário programado da OS da parada (colunas INÍCIO e FIM da aba): "Qua 16/12 · 12:45 às 13:30"
+function periodoOs(o) {
+  const i = o.ini, f = o.fimProg;
+  if (!i) return '';
+  if (!f) return i.dia + (i.hora ? ' · ' + i.hora : '');
+  return f.data === i.data ? `${i.dia} · ${i.hora || '?'} às ${f.hora || '?'}` : `${i.dia} ${i.hora} até ${f.dia} ${f.hora}`;
+}
 
 function renderProgramacao() {
   renderListaProg({ fonte: programacao(), el: '#lista-programacao', dia: '#filtro-dia', busca: '#busca-prog', chave: 'progAbertos' });
@@ -1389,7 +1399,8 @@ function renderProgramacao() {
 function renderParada() {
   const par = S.boot && S.boot.parada;
   // Cartão em destaque com o nome e o período (aba "Programação de Parada" da planilha: M1 nome, M2 início, M3 fim)
-  const periodo = par && par.inicio ? `${esc(par.inicio)}${par.fim ? ' a ' + esc(par.fim) : ''}` : '';
+  // Período com data e hora: "16/12/2026 00:00 até 07/01/2027 00:00" (B2/B3 da aba)
+  const periodo = par && par.inicio ? `${esc(par.inicio)}${par.fim ? ' até ' + esc(par.fim) : ''}` : '';
   $('#parada-info').innerHTML = !S.boot ? '' : par
     ? `<div class="parada-card"><span class="parada-rot">Parada programada</span><b class="parada-nome">${esc(par.nome || 'Parada')}</b>
         ${periodo ? `<span class="parada-per">${ic('calendario')}${periodo}</span>` : ''}</div>`
@@ -1451,6 +1462,7 @@ function cartaoOs(o) {
     <div class="meta">
       <span class="tag ${tp.cls}">${tp.nome}</span>${tagEquipe(o)}
       ${o.rota ? '<span class="tag rota">Rota de inspeção</span>' : ''}
+      ${o.parada && periodoOs(o) ? `<span class="tag hora">${ic('relogio')}${esc(periodoOs(o))}${o.tarefas[0].horas ? ' · ' + num(o.tarefas[0].horas) + ' h' : ''}</span>` : ''}
       ${o.parada ? '' : `<span class="tag ${feitas === o.tarefas.length ? 'ok' : ''}">${feitas}/${o.tarefas.length} tarefas</span>
       <span>${num(horas)} h</span>${dias ? `<span>· ${esc(dias)}</span>` : ''}`}
       ${o.semDia && !o.parada ? '<span class="tag pend">Sem data</span>' : ''}
@@ -1494,9 +1506,10 @@ function blocoMembros(o) {
     ${ms.slice().sort((a, b) => (b.eu ? 1 : 0) - (a.eu ? 1 : 0) || nomeMembro(a).localeCompare(nomeMembro(b))).map(m => `<div class="membro ${m.eu ? 'eu' : ''}">
       <span class="membro-ini">${esc(nomeMembro(m).trim().charAt(0))}</span>
       <span class="membro-txt"><b>${esc(nomeMembro(m))}${m.eu ? ' (você)' : ''}</b>
-        <small>Matr. ${esc(m.matricula)}${m.especialidade ? ' · ' + esc(m.especialidade) : ''}${m.equipe ? ' · Equipe ' + esc(m.equipe) : ''}</small></span></div>`).join('')}</div>`;
+        <small>${m.matricula ? 'Matr. ' + esc(m.matricula) : 'Sem matrícula na aba Colaboradores'}${m.especialidade ? ' · ' + esc(m.especialidade) : ''}</small></span></div>`).join('')}</div>`;
 }
-const tagEquipe = o => o.equipe ? `<span class="tag equipe">Equipe ${esc(o.equipe)}</span>` : '';
+// Na parada a coluna EQUIPE traz os nomes de quem faz a OS: aparecem como membros, não como etiqueta
+const tagEquipe = o => o.equipe && !o.parada ? `<span class="tag equipe">Equipe ${esc(o.equipe)}</span>` : '';
 
 // Botão em destaque para abrir o checklist de uma OS de rota de inspeção (cartão e tela da OS).
 function btnChecklistRota(o, feitos, grande) {
@@ -1561,6 +1574,8 @@ function abrirTarefas(dir) {
       const i = new Date(+ini + dur * antes), f = new Date(+ini + dur * (antes + peso(t)));
       return { dt: ymd(i), hi: hm(i), hf: hm(f), daRota: true };
     }
+    // Parada: a data já vem a do início programado (a pessoa corrige se fez em outro dia)
+    if (o.parada && o.ini) { const [d, m, a] = o.ini.data.split('/'); return { dt: `${a}-${m}-${d}`, hi: '', hf: '' }; }
     return { dt: ymd(new Date()), hi: '', hf: '' };
   };
   const hora = d => new Date(d).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
@@ -1603,7 +1618,7 @@ function abrirTarefas(dir) {
         : ckFeito ? 'Horas do checklist' : 'Horas trabalhadas';
       return `<div class="task ${feita ? 'done' : ''}" data-tar="${esc(t.tarefa)}">
         <div class="t">${esc(t.descricao)}</div>
-        <div class="meta">${o.parada ? `Parada${o.equipe ? ' · Equipe ' + esc(o.equipe) : ''}` : `Tarefa ${esc(t.tarefa)} · ${esc(t.dia || 'sem dia')} ${esc(t.data)}${t.org ? ' · ' + esc(t.org) : ''}`}</div>
+        <div class="meta">${o.parada ? `Parada${periodoOs(o) ? ' · Programado: ' + esc(periodoOs(o)) : ''}` : `Tarefa ${esc(t.tarefa)} · ${esc(t.dia || 'sem dia')} ${esc(t.data)}${t.org ? ' · ' + esc(t.org) : ''}`}</div>
         ${t.anotacoes ? `<div class="hint">${ic('nota')}${esc(t.anotacoes)}</div>` : ''}
         <div class="hrs2">
           <div class="hcampo ro"><span>Horas programadas</span><b>${o.parada && !t.horas ? '—' : num(t.horas) + ' h'}</b></div>
