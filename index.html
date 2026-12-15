@@ -85,6 +85,10 @@ main { max-width: 760px; margin-right: auto; padding: 14px 16px 40px; }
 .view.active { display: block; }
 
 .toolbar { display: flex; gap: 8px; margin-bottom: 12px; }
+/* Linha no topo da Programação de Rotina (semana) e da Programação de Parada (nome e período) */
+.prog-info:empty { display: none; }
+.prog-info { font-size: 14px; color: var(--muted, #555); margin-bottom: 10px; }
+.prog-info b { color: var(--navy-900, #0b1f3a); }
 .toolbar select, .toolbar input {
   flex: 1; min-width: 0; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: #fff;
 }
@@ -99,6 +103,8 @@ main { max-width: 760px; margin-right: auto; padding: 14px 16px 40px; }
 .tag.plano { background: #ece8fb; color: #4b2fa6; }
 .tag.rotina { background: #fdeee2; color: #9a4a0c; }
 .tag.rota { background: #dcf3ec; color: #0b6b52; }
+.tag.parada { background: #fff0d6; color: #8a4b00; }
+.tag.equipe { background: #e3edfb; color: #12325c; }
 .btn.ck-rota { background: #0f8a68; color: #fff; margin-top: 10px; display: flex; align-items: center; justify-content: center; gap: 6px; }
 .btn.ck-rota:hover { background: #0b6b52; }
 .btn.ck-rota.grande { padding: 15px 16px; font-size: 16px; margin-top: 12px; box-shadow: 0 2px 6px rgba(15,138,104,.35); }
@@ -293,7 +299,7 @@ main { max-width: 760px; margin-right: auto; padding: 14px 16px 40px; }
 .ck-tempo input:focus { outline: none; border-color: var(--navy-600); background: #fff; box-shadow: 0 0 0 3px rgba(27,69,121,.12); }
 .ck-tempo-aviso { font-size: 12px; line-height: 1.35; color: #8a5a0b; background: #fff6e5; border: 1px solid #f1d9a8; border-radius: 8px; padding: 8px 10px; }
 .ck-tempo #ck-finalizar { margin-top: 12px; }
-/* Aviso ao finalizar o checklist: a OS da rota ainda precisa ser fechada em Minha programação */
+/* Aviso ao finalizar o checklist: a OS da rota ainda precisa ser fechada em Programação de Rotina */
 .ck-fim p, .ck-fim ol { margin: 0 0 10px; font-size: 15px; line-height: 1.4; }
 .ck-fim ol { padding-left: 22px; margin-bottom: 16px; }
 .ck-fim li { margin-bottom: 3px; }
@@ -437,7 +443,7 @@ main { max-width: 760px; margin-right: auto; padding: 14px 16px 40px; }
 /* Início: quadrados de atalho */
 .ola { margin: 4px 0 14px; font-size: 18px; color: var(--navy-800); }
 .tiles { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }
-@media (min-width: 760px) { .tiles { grid-template-columns: repeat(4, minmax(0,1fr)); gap: 14px; } }
+@media (min-width: 760px) { .tiles { grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; } }
 .tile-txt { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .tile {
   aspect-ratio: 1; border: 0; border-radius: var(--radius); background: #fff; color: var(--navy-800); cursor: pointer;
@@ -451,6 +457,52 @@ main { max-width: 760px; margin-right: auto; padding: 14px 16px 40px; }
 .tile-s { font-size: 11px; line-height: 1.25; color: var(--muted, #5b6b80); min-height: 1em; }
 .tile:active { background: var(--navy-800); color: #fff; }
 .tile:active .ic, .tile:active .tile-s { color: #fff; }
+/* Programação de Parada: cartão em destaque com nome e período */
+.parada-card { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; padding: 14px 16px;
+  background: var(--navy-800); color: #fff; border-radius: var(--radius); border-left: 6px solid #f29a19; }
+.parada-rot { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #ffc46b; }
+.parada-nome { font-size: 20px; line-height: 1.2; font-weight: 800; overflow-wrap: anywhere; }
+.parada-per { display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 600; color: #dbe6f5; }
+.parada-per .ic { width: 18px; height: 18px; }
+.parada-card.vazia { background: #fff; color: var(--navy-800); border: 1px solid var(--line); border-left: 6px solid #b9c6d8; }
+.parada-card.vazia .parada-nome { font-size: 17px; }
+.parada-card.vazia .parada-per { font-size: 13px; font-weight: 400; color: var(--muted); }
+/* Parada: quem mais está escalado na mesma OS (cartão e tela da OS) */
+.membros-linha { display: flex; align-items: flex-start; gap: 6px; margin-top: 8px; font-size: 13px; color: var(--navy-700); }
+.membros-linha .ic { width: 18px; height: 18px; flex: none; }
+.membros-linha span { min-width: 0; overflow-wrap: anywhere; }
+.membros { margin: 10px 0 12px; padding: 10px 12px; background: #f4f7fb; border: 1px solid var(--line); border-radius: 10px; }
+.membros-tit { display: flex; align-items: center; gap: 6px; font-weight: 700; color: var(--navy-800); margin-bottom: 6px; }
+.membros-tit .ic { width: 18px; height: 18px; }
+.membro { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-top: 1px solid #e3e9f2; }
+.membro:first-of-type { border-top: 0; }
+.membro-ini { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--navy-700); color: #fff; font-weight: 700; font-size: 13px; }
+.membro.eu .membro-ini { background: #f29a19; }
+.membro-txt { min-width: 0; display: flex; flex-direction: column; }
+.membro-txt b { font-size: 14px; color: var(--navy-800); overflow-wrap: anywhere; }
+.membro-txt small { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+/* Árvore de ativos: cada nível abre ao tocar (recuo por nível em --n) */
+.arv { display: flex; flex-direction: column; gap: 4px; }
+.arv-no { display: flex; align-items: center; gap: 8px; margin-left: calc(var(--n, 0) * 16px); padding: 9px 10px;
+  background: #fff; border: 1px solid var(--line); border-radius: 10px; min-width: 0; }
+.arv-no.sel { border-color: var(--navy-600); box-shadow: 0 0 0 2px rgba(10,34,64,.12); }
+.arv-abre { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; background: none; border: 0; padding: 0;
+  text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.arv-abre .ck-seta { width: 20px; }
+.arv-no.aberto .ck-seta { transform: rotate(90deg); }
+.arv-folha { width: 20px; flex: none; display: grid; place-items: center; color: #b9c6d8; }
+.arv-txt { min-width: 0; display: flex; flex-direction: column; }
+.arv-txt b { font-size: 13px; color: var(--navy-800); overflow-wrap: anywhere; }
+.arv-txt span { font-size: 13px; overflow-wrap: anywhere; }
+.arv-txt small { font-size: 11px; color: var(--muted); }
+.arv-no .tag { flex: none; }
+.arv-os { flex: none; }
+.arv-busca { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
+.arv-busca button { text-align: left; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px;
+  display: flex; flex-direction: column; font: inherit; cursor: pointer; min-width: 0; }
+.arv-busca button span, .arv-busca button small { overflow-wrap: anywhere; }
+.arv-busca button small { color: var(--muted); font-size: 11px; }
 /* Histórico (app 2.5) */
 .hist-kpi { border: 2px solid transparent; text-align: left; cursor: pointer; font: inherit; min-width: 0; }
 .hist-kpi .v { font-size: 22px; overflow-wrap: anywhere; }
@@ -492,7 +544,7 @@ main { max-width: 760px; margin-right: auto; padding: 14px 16px 40px; }
 .os-sit.nao { background: #eef1f5; color: #5b6778; border-color: #d5dbe3; }
 .os-sit.and { background: #ffc400; color: #3d2a00; border-color: #e0a800; box-shadow: 0 0 0 2px rgba(255,196,0,.35); }
 .os-sit.fin { background: var(--ok); color: #fff; }
-/* Minha programação em 3 grupos que abrem e fecham: Não iniciadas · Em andamento · Finalizadas (cores das etiquetas .os-sit) */
+/* Programação de Rotina em 3 grupos que abrem e fecham: Não iniciadas · Em andamento · Finalizadas (cores das etiquetas .os-sit) */
 .prog-grupo-cab { width: 100%; display: flex; align-items: center; gap: 10px; padding: 11px 12px; border: 1px solid var(--line);
   border-left: 6px solid #8a96a8; border-radius: 10px; background: #fff; font: inherit; cursor: pointer; text-align: left; }
 .prog-grupo.and .prog-grupo-cab { border-left-color: #ffc400; }
@@ -522,7 +574,7 @@ main { max-width: 760px; margin-right: auto; padding: 14px 16px 40px; }
       <span class="logo">S</span>
       <div class="brand-text">
         <div class="title">Sama Mobile</div>
-        <div class="subtitle" id="semana-info">Manutenção SAMA</div>
+        <div class="subtitle">Manutenção SAMA</div>
       </div>
     </div>
     <div class="top-actions">
@@ -536,9 +588,11 @@ main { max-width: 760px; margin-right: auto; padding: 14px 16px 40px; }
 
   <nav class="tabs">
     <button class="tab active" data-view="inicio"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h5v-5.5h3V20h5V9.5"/></svg><span>Início</span></button>
-    <button class="tab" data-view="programacao"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="1.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4M7.5 13.5h3M13.5 13.5h3M7.5 17h3"/></svg><span>Minha programação</span></button>
+    <button class="tab" data-view="programacao"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="1.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4M7.5 13.5h3M13.5 13.5h3M7.5 17h3"/></svg><span>Programação de Rotina</span></button>
+    <button class="tab" data-view="parada"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.1L4 16.7a1.9 1.9 0 0 0 2.7 2.7l5.3-5.3a4 4 0 0 0 5.1-5.4l-2.4 2.4-2.4-.6-.6-2.4z"/></svg><span>Programação de Parada</span></button>
     <button class="tab" data-view="rotas"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="6" r="2.2"/><path d="M8.2 18H16a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h7.8"/></svg><span>Minhas rotas</span></button>
     <button class="tab" data-view="criar-os"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3.5H6.5a1 1 0 0 0-1 1v15a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V8z"/><path d="M14 3.5V8h4.5M12 11v6M9 14h6"/></svg><span>Criar OS</span></button>
+    <button class="tab" data-view="arvore"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M6 16v-4h12v4"/></svg><span>Árvore de ativos</span></button>
     <button class="tab" data-view="indicadores"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M7 20v-6M12 20V8M17 20v-9"/></svg><span>Indicadores</span></button>
     <button class="tab" data-view="historico"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"/><path d="M3.5 4v4.5H8"/><path d="M12 7.5V12l3 2"/></svg><span>Histórico</span></button>
   </nav>
@@ -551,20 +605,33 @@ main { max-width: 760px; margin-right: auto; padding: 14px 16px 40px; }
     <section id="view-inicio" class="view active">
       <h2 class="ola" id="inicio-ola">Olá</h2>
       <div class="tiles">
-        <button type="button" class="tile" data-ir="programacao"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="1.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4M7.5 13.5h3M13.5 13.5h3M7.5 17h3"/></svg><span class="tile-t">Minha programação</span><span class="tile-s" id="tile-prog"></span></button>
+        <button type="button" class="tile" data-ir="programacao"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="1.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4M7.5 13.5h3M13.5 13.5h3M7.5 17h3"/></svg><span class="tile-t">Programação de Rotina</span><span class="tile-s" id="tile-prog"></span></button>
+        <button type="button" class="tile" data-ir="parada"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.1L4 16.7a1.9 1.9 0 0 0 2.7 2.7l5.3-5.3a4 4 0 0 0 5.1-5.4l-2.4 2.4-2.4-.6-.6-2.4z"/></svg><span class="tile-t">Programação de Parada</span><span class="tile-s" id="tile-parada"></span></button>
         <button type="button" class="tile" data-ir="criar-os"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3.5H6.5a1 1 0 0 0-1 1v15a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V8z"/><path d="M14 3.5V8h4.5M12 11v6M9 14h6"/></svg><span class="tile-t">Criar OS</span><span class="tile-s" id="tile-os"></span></button>
+        <button type="button" class="tile" data-ir="arvore"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M6 16v-4h12v4"/></svg><span class="tile-t">Árvore de ativos</span><span class="tile-s" id="tile-arvore"></span></button>
         <button type="button" class="tile" data-ir="rotas"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="6" r="2.2"/><path d="M8.2 18H16a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h7.8"/></svg><span class="tile-t">Minhas rotas</span><span class="tile-s" id="tile-rotas"></span></button>
         <button type="button" class="tile" data-ir="indicadores"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M7 20v-6M12 20V8M17 20v-9"/></svg><span class="tile-t">Indicadores</span><span class="tile-s" id="tile-ind"></span></button>
       </div>
     </section>
 
-    <!-- 1. Programação semanal -->
+    <!-- 1. Programação de Rotina (semanal) -->
     <section id="view-programacao" class="view">
+      <div id="semana-info" class="prog-info"></div>
       <div class="toolbar">
         <select id="filtro-dia"></select>
         <input id="busca-prog" type="search" placeholder="Buscar OS ou descrição">
       </div>
       <div id="lista-programacao" class="list"></div>
+    </section>
+
+    <!-- 1b. Programação de Parada (aba "Programação de Parada" da planilha) -->
+    <section id="view-parada" class="view">
+      <div id="parada-info"></div>
+      <div class="toolbar" id="parada-toolbar">
+        <select id="filtro-dia-par"></select>
+        <input id="busca-par" type="search" placeholder="Buscar OS ou descrição">
+      </div>
+      <div id="lista-parada" class="list"></div>
     </section>
 
     <!-- 2. Rotas de inspeção -->
@@ -645,6 +712,15 @@ main { max-width: 760px; margin-right: auto; padding: 14px 16px 40px; }
         <div class="legend"><span class="sw plan"></span>Programado <span class="sw real"></span>Apontado</div>
       </div>
       <p class="hint center">Painel provisório: os indicadores definitivos serão definidos depois.</p>
+    </section>
+
+    <!-- Árvore de ativos (aba Ativos da planilha, guardada no aparelho): abre um nível de cada vez -->
+    <section id="view-arvore" class="view">
+      <div class="toolbar">
+        <input id="busca-arvore" type="search" placeholder="Buscar equipamento (código ou nome)">
+      </div>
+      <div id="arvore-busca" class="arv-busca hidden"></div>
+      <div id="arvore" class="arv"></div>
     </section>
 
     <!-- 5. Histórico: OS criadas (lidas do Retorno do registro de OS) -->
@@ -808,7 +884,7 @@ const DemoApi = {
   },
   async getAtivos() {
     await wait(200);
-    return { versao: 'demo', itens: (window.DEMO_DATA.objetos || []).map(([c, d]) => [c, d, '']) };
+    return { versao: 'demo', itens: window.DEMO_DATA.arvore || (window.DEMO_DATA.objetos || []).map(([c, d]) => [c, d, '']) };
   },
   async syncRegistros(regs) {
     await wait(600);
@@ -842,6 +918,8 @@ const ICONES = {
   play: '<path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/>',
   pause: '<rect x="6.5" y="5" width="3.5" height="14" rx="1" fill="currentColor" stroke="none"/><rect x="14" y="5" width="3.5" height="14" rx="1" fill="currentColor" stroke="none"/>',
   stop: '<rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor" stroke="none"/>',
+  pessoas: '<circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.6-3.2 3-5 6-5s5.4 1.8 6 5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.6c2.3.2 4 1.8 4.5 4.4"/>',
+  calendario: '<rect x="3.5" y="5" width="17" height="15.5" rx="1.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/>',
   relogio: '<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 2M9.5 3h5"/>',
   nota: '<path d="M14 3.5H6.5a1 1 0 0 0-1 1v15a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V8z"/><path d="M14 3.5V8h4.5M9 12.5h6M9 16h6"/>',
   voltar: '<path d="M19 12H5.5M11 6l-6 6 6 6"/>',
@@ -1065,6 +1143,8 @@ async function atualizarAtivos() {
     S.ativos = a; idxAtivos = null;
     await Store.set('ativos', a);
     mostrarInfoObjeto();
+    renderInicio();
+    if ($('#view-arvore').classList.contains('active')) renderArvore();
   } catch (e) { }
 }
 
@@ -1193,7 +1273,10 @@ function ligarEventos() {
   window.addEventListener('offline', atualizarRede);
   $('#filtro-dia').onchange = renderProgramacao;
   $('#busca-prog').oninput = renderProgramacao;
+  $('#filtro-dia-par').onchange = renderParada;
+  $('#busca-par').oninput = renderParada;
   $('#hist-periodo').onchange = renderHistorico;
+  $('#busca-arvore').oninput = buscarNaArvore;
   $('#hist-atualizar').onclick = () => navigator.onLine ? atualizarHistorico(true) : toast('Sem sinal: mostrando o último histórico baixado');
   ligarFormOs();
 }
@@ -1204,16 +1287,22 @@ function mostrarView(v) {
   if (v === 'indicadores') renderIndicadores();
   if (v === 'inicio') renderInicio();
   if (v === 'historico') { renderHistorico(); atualizarHistorico(); }
+  // Os grupos (Não iniciadas, Em andamento, Finalizadas) começam sempre fechados ao entrar na aba
+  if (v === 'programacao') S.progAbertos = null;
+  if (v === 'parada') S.parAbertos = null;
   if (v === 'programacao' && S.boot) renderProgramacao(); // atualiza "Abrir/Continuar checklist da rota"
+  if (v === 'parada' && S.boot) renderParada();
+  if (v === 'arvore') renderArvore();
   window.scrollTo(0, 0);
 }
 
 function renderTudo() {
   $('#user-btn').textContent = (S.executante && S.executante.apelido) || '—';
   const sm = S.boot && S.boot.semana;
-  $('#semana-info').textContent = sm && sm.numero ? `Semana ${sm.numero} · ${sm.inicio} a ${sm.fim}` : 'Manutenção SAMA';
+  $('#semana-info').innerHTML = sm && sm.numero ? `<b>Semana ${esc(sm.numero)}</b> · ${esc(sm.inicio)} a ${esc(sm.fim)}` : '';
   preencherFiltroDia();
   renderProgramacao();
+  renderParada();
   renderRotas();
   preencherFormOs();
   renderOsCriadas();
@@ -1231,6 +1320,11 @@ function renderInicio() {
   const abertas = prog.filter(o => !osFinalizada(o.diretriz)).length;
   $('#tile-prog').textContent = !S.boot ? 'Sem dados no aparelho' : prog.length
     ? `${abertas} de ${prog.length} OS em aberto` : 'Nenhuma OS nesta semana';
+  const par = paradaProg(), parAbertas = par.filter(o => !osFinalizada(o.diretriz)).length;
+  const parada = S.boot && S.boot.parada;
+  $('#tile-parada').textContent = !S.boot ? 'Sem dados no aparelho' : !parada ? 'Nenhuma parada programada'
+    : par.length ? `${parAbertas} de ${par.length} OS em aberto` : (parada.nome || 'Nenhuma OS sua na parada');
+  $('#tile-arvore').textContent = ((S.ativos && S.ativos.itens) || []).length ? 'Equipamentos por nível' : 'Sem dados no aparelho';
   const rotas = prog.filter(o => o.rota), feitos = checklistsFeitos();
   const faltam = rotas.filter(o => !feitos[o.diretriz]).length;
   $('#tile-rotas').textContent = rotas.length ? `${faltam} de ${rotas.length} a fazer` : 'Nenhuma rota nesta semana';
@@ -1243,6 +1337,9 @@ function renderInicio() {
 
 // ---------------- Helpers de dados ----------------
 const programacao = () => (S.boot && S.boot.programacao) || [];
+// Programação de Parada (aba própria na planilha, mesmo layout): vem em boot.parada = { nome, inicio, fim, programacao }
+const paradaProg = () => (S.boot && S.boot.parada && S.boot.parada.programacao) || [];
+const ehParada = dir => !programacao().some(o => o.diretriz === dir) && paradaProg().some(o => o.diretriz === dir);
 const chaveTarefa = (dir, tar) => dir + '|' + tar;
 // Apontamentos por tarefa: soma as horas de todos os registros da tarefa (pode apontar em vários dias).
 // A tarefa fica "finalizada" quando houver um registro Concluída ou Não executada.
@@ -1263,12 +1360,16 @@ function checklistsFeitos() {
   S.registros.filter(r => r.tipo === 'CHECKLIST').forEach(r => { m[r.diretriz] = r; });
   return m;
 }
-function acharOs(dir) { return programacao().find(o => o.diretriz === dir); }
+function acharOs(dir) { return programacao().find(o => o.diretriz === dir) || paradaProg().find(o => o.diretriz === dir); }
 
 // ---------------- 1. Programação semanal ----------------
 function preencherFiltroDia() {
-  const sel = $('#filtro-dia'); const atual = sel.value;
-  const dias = new Set(); programacao().forEach(o => o.tarefas.forEach(t => dias.add(t.dia || '')));
+  preencherFiltroDia_('#filtro-dia', programacao());
+  preencherFiltroDia_('#filtro-dia-par', paradaProg());
+}
+function preencherFiltroDia_(seletor, fonte) {
+  const sel = $(seletor); const atual = sel.value;
+  const dias = new Set(); fonte.forEach(o => o.tarefas.forEach(t => dias.add(t.dia || '')));
   const ord = CONFIG.DIAS.filter(d => dias.has(d));
   sel.innerHTML = '<option value="">Todos os dias</option>' + ord.map(d => `<option>${d}</option>`).join('') +
     (dias.has('') ? '<option value="__sem">Sem dia definido</option>' : '');
@@ -1281,11 +1382,33 @@ const ordemDia = d => { const i = CONFIG.DIAS.indexOf(String(d || '').toUpperCas
 const ordemOs = o => Math.min(99, ...o.tarefas.map(t => ordemDia(t.dia)));
 
 function renderProgramacao() {
-  const el = $('#lista-programacao');
+  renderListaProg({ fonte: programacao(), el: '#lista-programacao', dia: '#filtro-dia', busca: '#busca-prog', chave: 'progAbertos' });
+}
+
+// Programação de Parada: mesma lista em grupos, com o nome e o período da parada no topo.
+function renderParada() {
+  const par = S.boot && S.boot.parada;
+  // Cartão em destaque com o nome e o período (aba "Programação de Parada" da planilha: M1 nome, M2 início, M3 fim)
+  const periodo = par && par.inicio ? `${esc(par.inicio)}${par.fim ? ' a ' + esc(par.fim) : ''}` : '';
+  $('#parada-info').innerHTML = !S.boot ? '' : par
+    ? `<div class="parada-card"><span class="parada-rot">Parada programada</span><b class="parada-nome">${esc(par.nome || 'Parada')}</b>
+        ${periodo ? `<span class="parada-per">${ic('calendario')}${periodo}</span>` : ''}</div>`
+    : `<div class="parada-card vazia"><b class="parada-nome">Nenhuma parada programada nos próximos dias</b>
+        <span class="parada-per">Quando o PCM lançar uma parada, ela aparece aqui.</span></div>`;
+  $('#parada-toolbar').classList.toggle('hidden', !paradaProg().length);
+  $('#filtro-dia-par').classList.toggle('hidden', !paradaProg().some(o => o.tarefas.some(t => t.dia)));
+  if (S.boot && !par) { $('#lista-parada').innerHTML = ''; return; }
+  if (S.boot && !paradaProg().length) { $('#lista-parada').innerHTML = '<div class="empty">Nenhuma OS sua nesta parada.</div>'; return; }
+  renderListaProg({ fonte: paradaProg(), el: '#lista-parada', dia: '#filtro-dia-par', busca: '#busca-par', chave: 'parAbertos' });
+}
+const renderProgs = () => { renderProgramacao(); renderParada(); };
+
+function renderListaProg(cfg) {
+  const el = $(cfg.el);
   if (!S.boot) { el.innerHTML = '<div class="empty">Sem programação salva no aparelho.<br>Conecte-se para baixar.</div>'; return; }
-  const dia = $('#filtro-dia').value, q = $('#busca-prog').value.toUpperCase();
+  const dia = $(cfg.dia).value, q = $(cfg.busca).value.toUpperCase();
   const ap = apontamentos();
-  const lista = programacao().filter(o => {
+  const lista = cfg.fonte.filter(o => {
     if (dia && !o.tarefas.some(t => dia === '__sem' ? !t.dia : t.dia === dia)) return false;
     if (q && !(o.diretriz + ' ' + o.descricao + ' ' + o.objetoDesc).toUpperCase().includes(q)) return false;
     return true;
@@ -1299,11 +1422,11 @@ function renderProgramacao() {
     o.st = situacaoOs(o, o.feitas, o.fin, ckFeitos);
   });
   // Uma lista só, em 3 grupos que abrem e fecham como os pontos do checklist (S.progAbertos guarda quais estão abertos;
-  // na 1ª vez abrem Não iniciadas e Em andamento). Com busca, os grupos que têm resultado abrem sozinhos.
+  // ao entrar na aba todos começam fechados). Com busca, os grupos que têm resultado abrem sozinhos.
   if (!lista.length) { el.innerHTML = '<div class="empty">Nenhuma OS para este filtro.</div>'; return; }
-  S.progAbertos = S.progAbertos || { nao: true, and: true, fin: false };
+  const abertos = S[cfg.chave] = S[cfg.chave] || { nao: false, and: false, fin: false };
   el.innerHTML = PROG_GRUPOS.map(g => {
-    const doGrupo = lista.filter(o => o.st.cls === g.cls), aberto = q ? doGrupo.length > 0 : S.progAbertos[g.cls];
+    const doGrupo = lista.filter(o => o.st.cls === g.cls), aberto = q ? doGrupo.length > 0 : abertos[g.cls];
     return `<div class="prog-grupo ${g.cls} ${aberto ? 'aberto' : ''}" data-sit="${g.cls}">
       <button type="button" class="prog-grupo-cab" aria-expanded="${aberto}"><span class="prog-grupo-nome">${g.nome}</span>
         <span class="prog-grupo-n">${doGrupo.length}</span><span class="ck-seta">${ic('seta')}</span></button>
@@ -1311,7 +1434,7 @@ function renderProgramacao() {
   }).join('');
   el.querySelectorAll('.prog-grupo-cab').forEach(b => b.onclick = () => {
     const g = b.parentNode, ab = !g.classList.contains('aberto');
-    g.classList.toggle('aberto', ab); b.setAttribute('aria-expanded', ab); S.progAbertos[g.dataset.sit] = ab;
+    g.classList.toggle('aberto', ab); b.setAttribute('aria-expanded', ab); abertos[g.dataset.sit] = ab;
   });
   el.querySelectorAll('.os-card').forEach(c => c.onclick = () => abrirTarefas(c.dataset.dir));
   el.querySelectorAll('.btn-ck-rota').forEach(b => b.onclick = ev => { ev.stopPropagation(); abrirChecklistRota(b.dataset.dir); });
@@ -1326,14 +1449,15 @@ function cartaoOs(o) {
     <div class="os-cab"><div class="os-num">OS ${esc(o.diretriz)}</div><span class="os-sit ${st.cls}">${st.nome}</span></div>
     <div class="os-desc">${esc(o.descricao)}</div>
     <div class="meta">
-      <span class="tag ${tp.cls}">${tp.nome}</span>
+      <span class="tag ${tp.cls}">${tp.nome}</span>${tagEquipe(o)}
       ${o.rota ? '<span class="tag rota">Rota de inspeção</span>' : ''}
-      <span class="tag ${feitas === o.tarefas.length ? 'ok' : ''}">${feitas}/${o.tarefas.length} tarefas</span>
-      <span>${num(horas)} h</span>${dias ? `<span>· ${esc(dias)}</span>` : ''}
-      ${o.semDia ? '<span class="tag pend">Sem data</span>' : ''}
+      ${o.parada ? '' : `<span class="tag ${feitas === o.tarefas.length ? 'ok' : ''}">${feitas}/${o.tarefas.length} tarefas</span>
+      <span>${num(horas)} h</span>${dias ? `<span>· ${esc(dias)}</span>` : ''}`}
+      ${o.semDia && !o.parada ? '<span class="tag pend">Sem data</span>' : ''}
       ${S.timers[o.diretriz] ? tagTimer(o.diretriz) : ''}
       ${o.objetoDesc ? `<span>· ${esc(o.objetoDesc)}</span>` : ''}
     </div>
+    ${o.parada ? linhaMembros(o) : ''}
     ${o.rota && !fin ? btnChecklistRota(o) : ''}</div>`;
 }
 
@@ -1346,14 +1470,33 @@ function situacaoOs(o, feitas, fin, ckFeitos) {
   return { nome: 'Não iniciada', cls: 'nao' };
 }
 
-// Grupos da Minha programação, na ordem em que aparecem
+// Grupos da Programação de Rotina, na ordem em que aparecem
 const PROG_GRUPOS = [
   { cls: 'nao', nome: 'Não iniciadas', vazio: 'não iniciada' },
   { cls: 'and', nome: 'Em andamento', vazio: 'em andamento' },
   { cls: 'fin', nome: 'Finalizadas', vazio: 'finalizada' }];
 
 // Plano = OS com número na coluna O (PLANOS) da Programação; Rotina = sem plano.
-const tipoOs = o => o.plano ? { nome: 'Plano', cls: 'plano' } : { nome: 'Rotina', cls: 'rotina' };
+// OS da Programação de Parada: etiqueta "Parada" (a aba da parada não tem plano nem tarefas).
+const tipoOs = o => o.parada ? { nome: 'Parada', cls: 'parada' } : o.plano ? { nome: 'Plano', cls: 'plano' } : { nome: 'Rotina', cls: 'rotina' };
+// Membros escalados na mesma OS da parada (boot: o.membros = [{ matricula, apelido, nome, especialidade, equipe, eu }])
+const nomeMembro = m => m.apelido || m.nome || ('Matr. ' + m.matricula);
+function linhaMembros(o) {
+  const ms = o.membros || [];
+  if (ms.length < 2) return '';
+  const lista = ms.slice().sort((a, b) => (b.eu ? 1 : 0) - (a.eu ? 1 : 0)).map(m => m.eu ? '<b>Você</b>' : esc(nomeMembro(m)));
+  return `<div class="membros-linha">${ic('pessoas')}<span>${lista.join(', ')}</span></div>`;
+}
+function blocoMembros(o) {
+  const ms = o.membros || [];
+  if (!ms.length) return '';
+  return `<div class="membros"><div class="membros-tit">${ic('pessoas')}Equipe nesta OS <span class="hint">(${ms.length} pessoa${ms.length > 1 ? 's' : ''})</span></div>
+    ${ms.slice().sort((a, b) => (b.eu ? 1 : 0) - (a.eu ? 1 : 0) || nomeMembro(a).localeCompare(nomeMembro(b))).map(m => `<div class="membro ${m.eu ? 'eu' : ''}">
+      <span class="membro-ini">${esc(nomeMembro(m).trim().charAt(0))}</span>
+      <span class="membro-txt"><b>${esc(nomeMembro(m))}${m.eu ? ' (você)' : ''}</b>
+        <small>Matr. ${esc(m.matricula)}${m.especialidade ? ' · ' + esc(m.especialidade) : ''}${m.equipe ? ' · Equipe ' + esc(m.equipe) : ''}</small></span></div>`).join('')}</div>`;
+}
+const tagEquipe = o => o.equipe ? `<span class="tag equipe">Equipe ${esc(o.equipe)}</span>` : '';
 
 // Botão em destaque para abrir o checklist de uma OS de rota de inspeção (cartão e tela da OS).
 function btnChecklistRota(o, feitos, grande) {
@@ -1424,9 +1567,10 @@ function abrirTarefas(dir) {
 
   abrirModal(`<div class="os-num" style="margin-right:34px">OS ${esc(o.diretriz)}</div>
     <h2 style="margin:2px 0 4px">${esc(o.descricao)}</h2>
-    <div class="meta"><span class="tag ${tipoOs(o).cls}">${tipoOs(o).nome}</span>${o.rota ? '<span class="tag rota">Rota de inspeção</span>' : ''}
+    <div class="meta"><span class="tag ${tipoOs(o).cls}">${tipoOs(o).nome}</span>${tagEquipe(o)}${o.rota ? '<span class="tag rota">Rota de inspeção</span>' : ''}
       ${o.objeto ? `<span class="tag">${esc(o.objeto)}</span> ${esc(o.objetoDesc)}` : ''}
       ${o.prioridade ? `<span>· Prioridade ${esc(o.prioridade)}</span>` : ''}${o.tipo ? `<span>· ${esc(o.tipo)}</span>` : ''}</div>
+    ${o.parada ? blocoMembros(o) : ''}
     ${o.rota && !fin ? btnChecklistRota(o, null, true) + `<div class="hint" style="text-align:center;margin:4px 0 10px">${ckFeito ? 'Referência para o apontamento das tarefas abaixo (data e horas já vêm preenchidas)' : 'Ao finalizar o checklist, a data e as horas da rota vão para o apontamento das tarefas'}</div>` : ''}
 
     ${fin ? `<div class="os-fin">${ic('check')}OS finalizada em ${hora(fin.criadoEm)}${fin.sincronizado ? ' · enviada' : ' · aguardando sinal'}</div>
@@ -1459,10 +1603,10 @@ function abrirTarefas(dir) {
         : ckFeito ? 'Horas do checklist' : 'Horas trabalhadas';
       return `<div class="task ${feita ? 'done' : ''}" data-tar="${esc(t.tarefa)}">
         <div class="t">${esc(t.descricao)}</div>
-        <div class="meta">Tarefa ${esc(t.tarefa)} · ${esc(t.dia || 'sem dia')} ${esc(t.data)}${t.org ? ' · ' + esc(t.org) : ''}</div>
+        <div class="meta">${o.parada ? `Parada${o.equipe ? ' · Equipe ' + esc(o.equipe) : ''}` : `Tarefa ${esc(t.tarefa)} · ${esc(t.dia || 'sem dia')} ${esc(t.data)}${t.org ? ' · ' + esc(t.org) : ''}`}</div>
         ${t.anotacoes ? `<div class="hint">${ic('nota')}${esc(t.anotacoes)}</div>` : ''}
         <div class="hrs2">
-          <div class="hcampo ro"><span>Horas programadas</span><b>${num(t.horas)} h</b></div>
+          <div class="hcampo ro"><span>Horas programadas</span><b>${o.parada && !t.horas ? '—' : num(t.horas) + ' h'}</b></div>
           <div class="hcampo ${feita && a.horasApontadas != null ? 'ok' : 'ro'}"><span>${rotTrab}</span><b>${trab}</b></div>
         </div>
         ${feita ? `${r.horasApontadas != null ? `<div class="hint">Apontado na tarefa: ${r.fonteHoras === 'hora' && r.inicio ? `${dataHm(r.inicio)} às ${dataHm(r.fim, true)} · ` : ''}<b>${num(a.horasApontadas)} h</b>${r.fonteHoras === 'checklist' ? ' (do checklist da rota)' : r.fonteHoras === 'cronometro' ? ' (do cronômetro da OS)' : ''}</div>` : ''}${r.obs ? `<div class="hint">Obs.: ${esc(r.obs)}</div>` : ''}
@@ -1483,7 +1627,7 @@ function abrirTarefas(dir) {
     }).join('')}`);
   document.querySelectorAll('#modal-body .btn-ck-rota').forEach(b => b.onclick = () => abrirChecklistRota(b.dataset.dir));
 
-  const reabrir = msg => { toast(msg); abrirTarefas(dir); renderProgramacao(); };
+  const reabrir = msg => { toast(msg); abrirTarefas(dir); renderProgs(); };
 
   const periodo = box => {
     const dt = box.querySelector('.dt').value, hi = box.querySelector('.hi').value, hf = box.querySelector('.hf').value;
@@ -2067,12 +2211,12 @@ function iniciarChecklist(dir) {
     delete S.checkDraft[dir]; salvarDraft();
     fecharChecklist();
     // Aviso: a(s) tarefa(s) da rota foram finalizadas, mas apontar as horas e finalizar a ORDEM DE SERVIÇO
-    // ainda é feito na tela da OS (Minha programação).
+    // ainda é feito na tela da OS (Programação de Rotina).
     const n = abertas.length;
     abrirModal(`<div class="ck-fim">
       <div class="ck-fim-ok">${ic('check')}Checklist salvo</div>
       <div class="ck-fim-atencao"><b>Atenção:</b> este checklist é uma tarefa da <b>OS ${esc(o.diretriz)}</b>. A ORDEM DE SERVIÇO ainda não foi encerrada.</div>
-      <p>Rota de <b>${dataHm(d.inicio)}</b> às <b>${dataHm(fim, true)}</b> (${hhmm(realizado)}). O resumo fica em Minha programação, como referência.</p>
+      <p>Rota de <b>${dataHm(d.inicio)}</b> às <b>${dataHm(fim, true)}</b> (${hhmm(realizado)}). O resumo fica em Programação de Rotina, como referência.</p>
       <p style="margin-bottom:4px">Ainda falta, na tela da OS:</p>
       <ol>
         ${n ? `<li>Conferir o Apontamento de Horas ${n === 1 ? 'da tarefa' : `de cada uma das ${n} tarefas`} (data, hora inicial e final já vêm da rota) e tocar em Finalizar tarefa;</li>` : ''}
@@ -2081,7 +2225,7 @@ function iniciarChecklist(dir) {
       <button class="btn primary block" id="ck-fim-ir">Ir para a OS ${esc(o.diretriz)}</button>
       <button class="btn light block" id="ck-fim-depois" style="margin-top:8px">Fazer depois</button>
     </div>`);
-    $('#ck-fim-ir').onclick = () => { fecharModal(); mostrarView('programacao'); abrirTarefas(dir); };
+    $('#ck-fim-ir').onclick = () => { fecharModal(); mostrarView(ehParada(dir) ? 'parada' : 'programacao'); abrirTarefas(dir); };
     $('#ck-fim-depois').onclick = () => fecharModal();
   };
   atualizarProg();
@@ -2192,6 +2336,75 @@ function mostrarSugestoes(box = $('#os-sugestoes'), q = $('#os-objeto').value.tr
       + (res.length > MAX ? `<p class="hint">Mais ${res.length - MAX} resultados: digite mais palavras para filtrar.</p>` : '')
     : '<p class="hint">Nenhum equipamento encontrado.</p>';
   box.classList.remove('hidden');
+}
+
+// ---------- Árvore de ativos (aba própria): abre um nível de cada vez ----------
+// Usa a árvore guardada no aparelho (Store 'ativos': [código, descrição, pai, componente]).
+// Raízes = objetos cujo pai não está na lista (a raiz "300" do IFS não vem). S.arvAbertos guarda os nós abertos.
+let idxArvore = null;
+function indiceArvore() {
+  const itens = (S.ativos && S.ativos.itens) || [];
+  if (idxArvore && idxArvore.itens === itens) return idxArvore;
+  const porCod = new Map(), filhos = new Map();
+  itens.forEach(([c, d, p, k]) => porCod.set(c, { c, d, p, k }));
+  const raizes = [];
+  porCod.forEach(o => {
+    if (o.p && porCod.has(o.p)) { if (!filhos.has(o.p)) filhos.set(o.p, []); filhos.get(o.p).push(o); }
+    else raizes.push(o);
+  });
+  // Componentes (seriais) por último; o resto pelo código
+  const ord = (a, b) => (a.k ? 1 : 0) - (b.k ? 1 : 0) || a.c.localeCompare(b.c, 'pt', { numeric: true });
+  raizes.sort(ord); filhos.forEach(l => l.sort(ord));
+  return (idxArvore = { itens, porCod, filhos, raizes });
+}
+
+function renderArvore(foco) {
+  const el = $('#arvore');
+  const { porCod, filhos, raizes } = indiceArvore();
+  if (!porCod.size) { el.innerHTML = '<div class="empty">A árvore de ativos ainda não foi baixada para este aparelho.<br>Conecte-se para baixar.</div>'; return; }
+  S.arvAbertos = S.arvAbertos || new Set();
+  const abertas = (S.boot && S.boot.osAbertasPorObjeto) || {};
+  const linha = (o, n) => {
+    const fs = filhos.get(o.c) || [], ab = fs.length && S.arvAbertos.has(o.c), nOs = (abertas[o.c] || []).length;
+    return `<div class="arv-no ${ab ? 'aberto' : ''} ${foco === o.c ? 'sel' : ''}" style="--n:${Math.min(n, 8)}" data-cod="${esc(o.c)}">
+      <button type="button" class="arv-abre" ${fs.length ? `aria-expanded="${!!ab}"` : 'disabled'}>
+        ${fs.length ? `<span class="ck-seta">${ic('seta')}</span>` : '<span class="arv-folha">•</span>'}
+        <span class="arv-txt"><b>${esc(o.c)}</b><span>${esc(o.d)}</span>${fs.length ? `<small>${fs.length} ${fs.length > 1 ? 'itens' : 'item'} abaixo</small>` : ''}</span></button>
+      ${nOs ? `<span class="tag pend">${nOs} OS aberta${nOs > 1 ? 's' : ''}</span>` : ''}
+      <button type="button" class="btn link small arv-os" title="Criar OS para este objeto">${ic('mais')}OS</button></div>`
+      + (ab ? fs.map(f => linha(f, n + 1)).join('') : '');
+  };
+  el.innerHTML = raizes.map(o => linha(o, 0)).join('');
+  el.querySelectorAll('.arv-abre:not([disabled])').forEach(b => b.onclick = () => {
+    const c = b.parentNode.dataset.cod;
+    if (S.arvAbertos.has(c)) {
+      // Fechar um nó fecha também os de baixo
+      const fechar = x => { S.arvAbertos.delete(x); (filhos.get(x) || []).forEach(f => fechar(f.c)); };
+      fechar(c);
+    } else S.arvAbertos.add(c);
+    renderArvore(c);
+  });
+  el.querySelectorAll('.arv-os').forEach(b => b.onclick = () => abrirCriarOs({ objeto: b.parentNode.dataset.cod }));
+  if (foco) { const no = el.querySelector(`.arv-no[data-cod="${CSS.escape(foco)}"]`); if (no) no.scrollIntoView({ block: 'nearest' }); }
+}
+
+// Busca: mostra até 30 resultados; tocar abre a árvore até o objeto e marca ele
+function buscarNaArvore() {
+  const q = $('#busca-arvore').value.trim(), box = $('#arvore-busca');
+  const { porCod } = indiceArvore();
+  if (q.length < 2) { box.classList.add('hidden'); return; }
+  const res = buscarAtivos(q).filter(it => porCod.has(it[0])), MAX = 30;
+  box.innerHTML = res.length
+    ? res.slice(0, MAX).map(([c, d, p]) => `<button type="button" data-cod="${esc(c)}"><b>${esc(c)}</b><span>${esc(d)}</span>${p && porCod.has(p) ? `<small>em ${esc(porCod.get(p).d)}</small>` : ''}</button>`).join('')
+      + (res.length > MAX ? `<p class="hint">Mais ${res.length - MAX} resultados: digite mais palavras para filtrar.</p>` : '')
+    : '<p class="hint">Nenhum equipamento encontrado.</p>';
+  box.classList.remove('hidden');
+  box.querySelectorAll('button[data-cod]').forEach(b => b.onclick = () => {
+    S.arvAbertos = S.arvAbertos || new Set();
+    for (let p = (porCod.get(b.dataset.cod) || {}).p; p && porCod.has(p); p = porCod.get(p).p) S.arvAbertos.add(p);
+    $('#busca-arvore').value = ''; box.classList.add('hidden');
+    renderArvore(b.dataset.cod);
+  });
 }
 
 function abrirCriarOs(pre) {
