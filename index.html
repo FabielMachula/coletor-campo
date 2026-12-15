@@ -428,6 +428,47 @@ main { max-width: 760px; margin-right: auto; padding: 14px 16px 40px; }
 .timer-line { display: flex; align-items: center; gap: 10px; justify-content: flex-end; margin-top: 10px; flex-wrap: wrap; }
 .timer-lbl { font-size: 13px; color: var(--muted); margin-right: auto; }
 .sec-tarefas { margin: 16px 0 0; font-size: 15px; color: var(--navy-800); }
+/* Tela da OS (2.11): opções agrupadas em cartões que abrem e fecham */
+.os-tit { margin: 2px 0 4px; font-size: 18px; line-height: 1.25; }
+.os-secs { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+.os-sec { background: #fff; border: 1px solid #dde3eb; border-left: 4px solid #c3ccd8; border-radius: 12px; overflow: hidden; }
+.os-sec.ok { border-left-color: var(--ok); }
+.os-sec.and { border-left-color: #f2b705; }
+.os-sec.relogio.run { border-left-color: #0b5cad; }
+.os-sec.relogio.paused { border-left-color: #d98a00; }
+.os-sec-cab { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.os-sec-cab.sem-toque { cursor: default; }
+.os-sec-ic { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: #eaf0f7; color: var(--navy-800); flex: none; }
+.os-sec-ic .ic { width: 22px; height: 22px; margin: 0; }
+.os-sec.ok .os-sec-ic { background: #dff3e7; color: var(--ok); }
+.os-sec.relogio.run .os-sec-ic { background: #e3f0ff; color: #0b5cad; }
+.os-sec-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; margin-right: auto; }
+.os-sec-txt b { font-size: 15px; color: var(--navy-800); }
+.os-sec-txt small { font-size: 13px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; }
+.relogio-tempo { font-size: 18px; font-weight: 800; color: var(--navy-800); font-variant-numeric: tabular-nums; }
+.os-sec.relogio.run .relogio-tempo { color: #0b5cad; }
+.os-sec.relogio.paused .relogio-tempo { color: #b06f00; }
+.os-sec.relogio .btn { flex: none; min-width: 112px; padding: 10px 12px; font-weight: 700; }
+.os-sec-seta { color: #9aa7b8; transition: transform .15s; flex: none; }
+.os-sec-seta .ic { margin: 0; }
+.os-sec.aberta .os-sec-seta { transform: rotate(90deg); }
+.os-sec-corpo { padding: 0 12px 12px; border-top: 1px solid #eef1f5; }
+.os-sec-corpo > .btn-ck-rota { margin-top: 12px; }
+.os-sec-btn { flex: none; margin-top: 0 !important; min-width: 112px; padding: 10px 12px; font-weight: 700; text-align: center; }
+.obs-sec .os-sec-corpo { border-top: 0; padding-top: 0; }
+.obs-sec .obs { margin-top: 2px; }
+.os-sec-corpo .task { background: #f7f9fc; border: 1px solid #e3e8ef; margin-top: 8px; }
+.os-sec-corpo .task.done { background: #f3faf6; border-color: #cfe9d9; border-left: 4px solid var(--ok); }
+.task-lin { display: flex; align-items: center; gap: 8px; width: 100%; border: 0; background: none; padding: 0; font: inherit; color: inherit; text-align: left; }
+button.task-lin { cursor: pointer; }
+.task-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; margin-right: auto; }
+.task-txt b { font-size: 14px; color: var(--navy-800); }
+.task-txt small { font-size: 12px; color: var(--muted); }
+.task-lin .tag { flex: none; }
+.task.aberta { border-color: var(--navy-800); background: #fff; }
+.os-sec-corpo .obs { width: 100%; margin-top: 10px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; box-sizing: border-box; font: inherit; resize: vertical; }
+.obs-lida { margin-top: 10px; white-space: pre-wrap; }
+@media (max-width: 400px) { .os-sec-cab { gap: 9px; padding: 10px; } .os-sec-ic { width: 34px; height: 34px; } .os-sec.relogio .btn { min-width: 0; } }
 .user-list { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
 .user-list button { text-align: left; }
 
@@ -1540,6 +1581,8 @@ const dataHm = (t, soHora) => { const x = new Date(t), h = x.toLocaleTimeString(
   return soHora ? h : x.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) + ' ' + h; };
 // Data e hora inicial/final das tarefas digitadas e ainda não finalizadas (chave "OS|tarefa"; não se perdem quando a tela da OS é redesenhada)
 const rascApont = {};
+// Tela da OS: cartão aberto (secOs), tarefa aberta no Apontar horas (tarOs) e observação da OS em rascunho (rascObs)
+const secOs = {}, tarOs = {}, rascObs = {};
 
 function abrirTarefas(dir) {
   const o = acharOs(dir); const ap = apontamentos();
@@ -1580,69 +1623,98 @@ function abrirTarefas(dir) {
   };
   const hora = d => new Date(d).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 
+  // Tela da OS (2.11): opções agrupadas em cartões que abrem e fecham (um por vez): Checklist da rota, Relógio da OS
+  // (botão direto no cartão), Apontar horas (tarefas) e Observações no fim, junto do Finalizar OS.
+  const aberto = secOs[o.diretriz] || '';
+  const feitasN = tarefas.length - abertas;
+  const tarAb = tarefas.find(t => t.tarefa === tarOs[o.diretriz] && !(ap[chaveTarefa(o.diretriz, t.tarefa)] || {}).finalizada)
+    || tarefas.find(t => !(ap[chaveTarefa(o.diretriz, t.tarefa)] || {}).finalizada);
+  const obsAnt = S.registros.filter(r => r.tipo === 'TAREFA' && r.diretriz === o.diretriz && r.obs);
+  const dtHm = t => new Date(t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  const sec = (id, icone, titulo, sub, corpo, cls) => `<div class="os-sec ${cls || ''} ${aberto === id ? 'aberta' : ''}" data-sec="${id}">
+      <button class="os-sec-cab" data-abrir="${id}"><span class="os-sec-ic">${ic(icone)}</span>
+        <span class="os-sec-txt"><b>${titulo}</b><small>${sub}</small></span><span class="os-sec-seta">${ic('seta')}</span></button>
+      ${aberto === id ? `<div class="os-sec-corpo">${corpo}</div>` : ''}</div>`;
+
+  const subCk = ckFeito ? `Rota feita · ${dtHm(ckFeito.inicio)} às ${dtHm(ckFeito.fim)} · ${(m => Math.floor(m / 60) + 'h' + String(m % 60).padStart(2, '0'))(Math.round((ckFeito.realizadoH || 0) * 60))}`
+    : S.checkDraft[o.diretriz] ? 'Em andamento · toque para continuar' : 'Não iniciado';
+  // Checklist da rota: o cartão inteiro abre o checklist (sem precisar abrir o cartão antes)
+  const secCk = !o.rota ? '' : ckFeito || fin ? `<div class="os-sec ${ckFeito ? 'ok' : ''}">
+      <div class="os-sec-cab sem-toque"><span class="os-sec-ic">${ic('check')}</span>
+        <span class="os-sec-txt"><b>Checklist da rota</b><small>${ckFeito ? subCk + ' · horário já vai para o Apontar horas' : 'Não feito'}</small></span></div></div>`
+    : `<div class="os-sec ${S.checkDraft[o.diretriz] ? 'and' : ''}">
+      <button class="os-sec-cab btn-ck-rota" data-dir="${esc(o.diretriz)}"><span class="os-sec-ic">${ic('check')}</span>
+        <span class="os-sec-txt"><b>Checklist da rota</b><small>${subCk}</small></span>
+        <span class="btn ck-rota os-sec-btn">${S.checkDraft[o.diretriz] ? 'Continuar' : 'Abrir'}</span></button></div>`;
+
+  const secRelogio = fin ? '' : `<div class="os-sec relogio ${tm ? (tm.rodando ? 'run' : 'paused') : ''}">
+      <div class="os-sec-cab sem-toque"><span class="os-sec-ic">${ic('relogio')}</span>
+        <span class="os-sec-txt"><b>Relógio da OS</b><small>${tm ? `<span class="relogio-tempo" data-timer="${esc(o.diretriz)}">${fmtMs(tempoMs(tm))}</span>${tm.rodando ? '' : ' · pausado'}`
+          : cronMs ? 'Tempo já registrado: ' + fmtMs(cronMs) : 'Parado'}</small></span>
+        ${!tm ? '<button class="btn go" id="btn-iniciar-os">' + ic('play') + 'Iniciar</button>'
+          : tm.rodando ? '<button class="btn pause" id="btn-pausar">' + ic('pause') + 'Pausar</button>'
+          : '<button class="btn go" id="btn-continuar">' + ic('play') + 'Continuar</button>'}</div></div>`;
+
+  const linhaTarefa = t => {
+    const a = ap[chaveTarefa(o.diretriz, t.tarefa)], feita = a && a.finalizada;
+    const r = feita ? a.regs[a.regs.length - 1] : null;
+    const pend = a && a.regs.some(x => !x.sincronizado);
+    const info = o.parada ? `Parada${periodoOs(o) ? ' · ' + esc(periodoOs(o)) : ''}` : `Tarefa ${esc(t.tarefa)} · ${esc(t.dia || 'sem dia')} ${esc(t.data)}${t.org ? ' · ' + esc(t.org) : ''}`;
+    const prog = o.parada && !t.horas ? '' : ` · ${num(t.horas)} h prog.`;
+    if (feita) return `<div class="task done" data-tar="${esc(t.tarefa)}"><div class="task-lin">
+        <span class="task-txt"><b>${esc(t.descricao)}</b><small>${info}</small></span><span class="tag ok">${ic('check')}Finalizada</span></div>
+        <div class="hint">${r.fonteHoras === 'hora' && r.inicio ? `${dataHm(r.inicio)} às ${dataHm(r.fim, true)} · ` : ''}<b>${num(a.horasApontadas)} h</b> apontada(s)${pend ? ' · aguardando sinal' : ''}</div></div>`;
+    if (fin) return `<div class="task" data-tar="${esc(t.tarefa)}"><div class="task-lin"><span class="task-txt"><b>${esc(t.descricao)}</b><small>${info}</small></span><span class="tag pend">Não finalizada</span></div></div>`;
+    const ab = t === tarAb, rs = rascTarefa(t);
+    return `<div class="task ${ab ? 'aberta' : 'fechada'}" data-tar="${esc(t.tarefa)}">
+      <button class="task-lin task-abrir" data-tar="${esc(t.tarefa)}"><span class="task-txt"><b>${esc(t.descricao)}</b><small>${info}${prog}</small></span>
+        <span class="tag">${rascApont[o.diretriz + '|' + t.tarefa] || rs.daRota ? 'Em aberto' : 'Apontar'}</span></button>
+      ${ab ? `${t.anotacoes ? `<div class="hint">${ic('nota')}${esc(t.anotacoes)}</div>` : ''}
+        <div class="apont apont-tar">
+          <div class="apont-tit">Horário da tarefa${rs.daRota ? ' <span class="apont-ref">(da rota feita)</span>' : ''}</div>
+          <div class="apont-campos tres">
+            <label class="hcampo edit"><span>Data *</span><input type="date" class="dt" value="${esc(rs.dt || '')}"></label>
+            <label class="hcampo edit"><span>Hora inicial *</span><input type="time" class="hi" value="${esc(rs.hi || '')}"></label>
+            <label class="hcampo edit"><span>Hora final *</span><input type="time" class="hf" value="${esc(rs.hf || '')}"></label>
+          </div>
+          <div class="apont-total"></div>
+        </div>
+        <button class="btn go block btn-fin-tar" data-acao="finalizar">${ic('check')}Finalizar ${o.parada ? 'execução' : 'tarefa'}</button>` : ''}
+    </div>`;
+  };
+  const secHoras = sec('horas', 'calendario', 'Apontar horas',
+    `${feitasN} de ${tarefas.length} tarefa${tarefas.length > 1 ? 's' : ''} finalizada${tarefas.length > 1 ? 's' : ''}`,
+    tarefas.map(linhaTarefa).join(''), abertas ? (feitasN ? 'and' : '') : 'ok');
+
+  // Observações: campo já aberto para escrever (vai junto com o Finalizar OS)
+  const secObs = `<div class="os-sec obs-sec">
+      <div class="os-sec-cab sem-toque"><span class="os-sec-ic">${ic('nota')}</span>
+        <span class="os-sec-txt"><b>Observações</b><small>${fin ? 'Enviada com a OS finalizada' : 'Opcional · vai junto com o Finalizar OS'}</small></span></div>
+      <div class="os-sec-corpo">${obsAnt.map(r => `<div class="hint">Tarefa ${esc(r.tarefa)}: ${esc(r.obs)}</div>`).join('')}
+        ${fin ? (fin.obs ? `<div class="obs-lida">${esc(fin.obs)}</div>` : '<div class="hint" style="margin-top:8px">Sem observação</div>')
+          : `<textarea class="obs obs-os" rows="3" placeholder="O que foi feito, o que faltou, material usado...">${esc(rascObs[o.diretriz] || '')}</textarea>`}</div></div>`;
+
   abrirModal(`<div class="os-num" style="margin-right:34px">OS ${esc(o.diretriz)}</div>
-    <h2 style="margin:2px 0 4px">${esc(o.descricao)}</h2>
+    <h2 class="os-tit">${esc(o.descricao)}</h2>
     <div class="meta"><span class="tag ${tipoOs(o).cls}">${tipoOs(o).nome}</span>${tagEquipe(o)}${o.rota ? '<span class="tag rota">Rota de inspeção</span>' : ''}
       ${o.objeto ? `<span class="tag">${esc(o.objeto)}</span> ${esc(o.objetoDesc)}` : ''}
       ${o.prioridade ? `<span>· Prioridade ${esc(o.prioridade)}</span>` : ''}${o.tipo ? `<span>· ${esc(o.tipo)}</span>` : ''}</div>
     ${o.parada ? blocoMembros(o) : ''}
-    ${o.rota && !fin ? btnChecklistRota(o, null, true) + `<div class="hint" style="text-align:center;margin:4px 0 10px">${ckFeito ? 'Referência para o apontamento das tarefas abaixo (data e horas já vêm preenchidas)' : 'Ao finalizar o checklist, a data e as horas da rota vão para o apontamento das tarefas'}</div>` : ''}
-
-    ${fin ? `<div class="os-fin">${ic('check')}OS finalizada em ${hora(fin.criadoEm)}${fin.sincronizado ? ' · enviada' : ' · aguardando sinal'}</div>
-        ${fin.horaInicial ? `<div class="apont ok"><div class="apont-tit">Apontamento de Horas</div>
-          <div class="apont-res">${esc(fin.horaInicial)} às ${esc(fin.horaFinal)} · <b>${num(fin.horasApontadas)} h</b></div></div>` : ''}`
-      : `<div class="fin-os-box">
-          <button class="btn stop block btn-fin-os ${abertas ? 'bloq' : ''}" id="btn-finalizar-os">${ic('stop')}Finalizar OS</button>
-          <div class="hint" style="text-align:center;margin-top:4px">${abertas ? `Finalize as tarefas para liberar: ${abertas} de ${tarefas.length} aberta(s)` : 'Todas as tarefas finalizadas: toque para finalizar a OS'}</div>
-        </div>`}
-
-    ${fin ? '' : `<div class="timer-line">
-        <span class="timer-lbl">Cronômetro da OS</span>
-        ${tm ? `<span class="timer-run ${tm.rodando ? '' : 'paused'}">${tm.rodando ? ic('relogio') : ic('pause') + 'pausado '}<b data-timer="${esc(o.diretriz)}">${fmtMs(tempoMs(tm))}</b></span>` : ''}
-        ${!tm ? '<button class="btn small go" id="btn-iniciar-os">' + ic('play') + 'Iniciar</button>'
-          : tm.rodando ? '<button class="btn small pause" id="btn-pausar">' + ic('pause') + 'Pausar</button>'
-          : '<button class="btn small go" id="btn-continuar">' + ic('play') + 'Continuar</button>'}
-      </div>`}
-    ${cronMs ? `<div class="timer-total" style="text-align:right">Tempo total na OS: <b>${fmtMs(cronMs)}</b></div>` : ''}
-
-    <h3 class="sec-tarefas">Tarefas</h3>
-    ${tarefas.map(t => {
-      const a = ap[chaveTarefa(o.diretriz, t.tarefa)];
-      const feita = a && a.finalizada;
-      const r = feita ? a.regs[a.regs.length - 1] : null;
-      const pend = a && a.regs.some(x => !x.sincronizado);
-      const trab = feita ? (r.msTrabalhado != null ? fmtMs(r.msTrabalhado) : '—') : fin ? '—'
-        : ckFeito ? fmtMs(msRota(t))
-        : tm ? `<span data-timer="${esc(o.diretriz)}" data-off="${msUsado}">${fmtMs(msTarefa())}</span>` : '—';
-      const rotTrab = feita ? (r.fonteHoras === 'checklist' ? 'Horas do checklist' : 'Horas trabalhadas')
-        : ckFeito ? 'Horas do checklist' : 'Horas trabalhadas';
-      return `<div class="task ${feita ? 'done' : ''}" data-tar="${esc(t.tarefa)}">
-        <div class="t">${esc(t.descricao)}</div>
-        <div class="meta">${o.parada ? `Parada${periodoOs(o) ? ' · Programado: ' + esc(periodoOs(o)) : ''}` : `Tarefa ${esc(t.tarefa)} · ${esc(t.dia || 'sem dia')} ${esc(t.data)}${t.org ? ' · ' + esc(t.org) : ''}`}</div>
-        ${t.anotacoes ? `<div class="hint">${ic('nota')}${esc(t.anotacoes)}</div>` : ''}
-        <div class="hrs2">
-          <div class="hcampo ro"><span>Horas programadas</span><b>${o.parada && !t.horas ? '—' : num(t.horas) + ' h'}</b></div>
-          <div class="hcampo ${feita && a.horasApontadas != null ? 'ok' : 'ro'}"><span>${rotTrab}</span><b>${trab}</b></div>
-        </div>
-        ${feita ? `${r.horasApontadas != null ? `<div class="hint">Apontado na tarefa: ${r.fonteHoras === 'hora' && r.inicio ? `${dataHm(r.inicio)} às ${dataHm(r.fim, true)} · ` : ''}<b>${num(a.horasApontadas)} h</b>${r.fonteHoras === 'checklist' ? ' (do checklist da rota)' : r.fonteHoras === 'cronometro' ? ' (do cronômetro da OS)' : ''}</div>` : ''}${r.obs ? `<div class="hint">Obs.: ${esc(r.obs)}</div>` : ''}
-            <div class="row"><span class="tag ok">${ic('check')}Tarefa finalizada</span> <span class="hint">${pend ? 'aguardando sinal' : 'salva na planilha'}</span></div>`
-          : fin ? '<div class="row"><span class="tag pend">Tarefa não finalizada</span></div>'
-          : `${(() => { const rs = rascTarefa(t); return `<div class="apont apont-tar">
-              <div class="apont-tit">Apontamento de Horas da tarefa${rs.daRota ? ' <span class="apont-ref">(da rota feita)</span>' : ''}</div>
-              <div class="apont-campos tres">
-                <label class="hcampo edit"><span>Data *</span><input type="date" class="dt" value="${esc(rs.dt || '')}"></label>
-                <label class="hcampo edit"><span>Hora inicial *</span><input type="time" class="hi" value="${esc(rs.hi || '')}"></label>
-                <label class="hcampo edit"><span>Hora final *</span><input type="time" class="hf" value="${esc(rs.hf || '')}"></label>
-              </div>
-              <div class="apont-total"></div>
-            </div>`; })()}
-            <input class="obs" placeholder="Observação (opcional)">
-            <button class="btn go block btn-fin-tar" data-acao="finalizar">${ic('check')}Finalizar tarefa</button>`}
-      </div>`;
-    }).join('')}`);
+    ${fin ? `<div class="os-fin">${ic('check')}OS finalizada em ${hora(fin.criadoEm)}${fin.sincronizado ? ' · enviada' : ' · aguardando sinal'}</div>` : ''}
+    <div class="os-secs">${secCk}${secRelogio}${secHoras}${secObs}</div>
+    ${fin ? '' : `<div class="fin-os-box">
+        <button class="btn stop block btn-fin-os ${abertas ? 'bloq' : ''}" id="btn-finalizar-os">${ic('stop')}Finalizar OS</button>
+        <div class="hint" style="text-align:center;margin-top:4px">${abertas ? `Libera quando todas as tarefas forem finalizadas no Apontar horas (${abertas} aberta${abertas > 1 ? 's' : ''})` : 'Todas as tarefas finalizadas: toque para finalizar a OS'}</div>
+      </div>`}`);
   document.querySelectorAll('#modal-body .btn-ck-rota').forEach(b => b.onclick = () => abrirChecklistRota(b.dataset.dir));
+  document.querySelectorAll('#modal-body [data-abrir]').forEach(b => b.onclick = () => {
+    secOs[o.diretriz] = aberto === b.dataset.abrir ? '' : b.dataset.abrir; abrirTarefas(dir); });
+  document.querySelectorAll('#modal-body .task-abrir').forEach(b => b.onclick = () => {
+    tarOs[o.diretriz] = b.dataset.tar; abrirTarefas(dir); });
+  const obsEl = $('#modal-body .obs-os');
+  if (obsEl) obsEl.oninput = () => { rascObs[o.diretriz] = obsEl.value; };
 
-  const reabrir = msg => { toast(msg); abrirTarefas(dir); renderProgs(); };
+  const reabrir = msg => { toast(msg); const c = $('#modal .modal-card'), sc = c.scrollTop; abrirTarefas(dir); c.scrollTop = sc; renderProgs(); };
 
   const periodo = box => {
     const dt = box.querySelector('.dt').value, hi = box.querySelector('.hi').value, hf = box.querySelector('.hf').value;
@@ -1685,10 +1757,11 @@ function abrirTarefas(dir) {
       tipo: 'TAREFA', diretriz: o.diretriz, tarefa: t.tarefa, descricao: t.descricao, situacao: 'Concluída',
       inicio: pr.ini.toISOString(), fim: pr.fim.toISOString(), horaInicial: pr.hi, horaFinal: pr.hf,
       horasProgramadas: t.horas, horasApontadas: pr.h, horasAcumuladas: pr.h, msTrabalhado: ms, fonteHoras: 'hora',
-      horasTrabalhadas: ms != null ? Math.round(ms / 36000) / 100 : null, obs: box.querySelector('.obs').value.trim(),
+      horasTrabalhadas: ms != null ? Math.round(ms / 36000) / 100 : null, obs: '',
       descOs: o.descricao, objeto: o.objeto, objetoDesc: o.objetoDesc, org: t.org, dia: t.dia, dataProg: t.data
     });
     delete rascApont[o.diretriz + '|' + t.tarefa];
+    delete tarOs[o.diretriz];
     reabrir(`Tarefa ${t.tarefa} finalizada: ${num(pr.h)} h`);
   };
   $('#modal-body').querySelectorAll('.task [data-acao="finalizar"]').forEach(b => {
@@ -1744,8 +1817,10 @@ function abrirTarefas(dir) {
       horasApontadas: somaT,
       horasTarefas: somaT,
       horasProgramadas: o.tarefas.reduce((s, x) => s + x.horas, 0),
-      tarefasAbertas: abertas
+      tarefasAbertas: abertas,
+      obs: (rascObs[o.diretriz] || '').trim()
     });
+    delete rascObs[o.diretriz];
     delete S.timers[o.diretriz];
     await Store.set('timers', S.timers);
     reabrir(`OS ${o.diretriz} finalizada (${num(somaT)} h)`);
